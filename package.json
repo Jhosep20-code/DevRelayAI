@@ -1,0 +1,13 @@
+{
+  "name": "devrelay-ai",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "demo": "node scripts/demo.mjs",
+    "github": "node scripts/g1.mjs github",
+    "handoff": "node --env-file-if-exists=.dev.vars scripts/g1.mjs handoff",
+    "test": "node --test"
+  },
+  "dependencies": { "zod": "^4.0.0" }
+}
