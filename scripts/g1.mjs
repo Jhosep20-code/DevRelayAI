@@ -1,11 +1,38 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { createHash, randomUUID } from 'node:crypto';
 import { snapshot } from '../src/worker/github.mjs';
+import { cloudflareRunner, generateHandoff, model, promptVersion, validateHandoff } from '../src/worker/handoff.mjs';
 
 async function run() {
-  if (process.argv[2] !== 'github') throw Error('Usa el modo github');
+  const mode = process.argv[2];
+  if (!['github', 'handoff'].includes(mode)) throw Error('Usa github o handoff');
   const data = await snapshot();
   await mkdir('docs/evidencias', { recursive: true });
-  await writeFile('docs/evidencias/github.json', JSON.stringify(data, null, 2) + '\n');
-  console.log(data.repository, data.head, data.evidence.length, 'fragmentos', 'cuota', data.quotaRemaining);
+  if (mode === 'github') {
+    await save('docs/evidencias/github.json', data);
+    console.log(data.repository, data.head, data.evidence.length, 'fragmentos', 'cuota', data.quotaRemaining);
+    return;
+  }
+  const { fetchedAt, quotaRemaining, ...context } = data;
+  const key = createHash('sha256').update(JSON.stringify([model, promptVersion, context])).digest('hex');
+  const path = 'docs/evidencias/handoff-' + key + '.json';
+  try {
+    const saved = JSON.parse(await readFile(path, 'utf8'));
+    validateHandoff(saved.handoff, data.evidence);
+    console.log('Caché', saved.generatedAt, path);
+    return;
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw Error('Caché ilegible o inválida');
+  }
+  const runner = cloudflareRunner(process.env.CLOUDFLARE_ACCOUNT_ID, process.env.CLOUDFLARE_API_TOKEN);
+  if (!process.argv.includes('--workers-free')) throw Error('Confirma el plan gratuito con --workers-free');
+  const result = await generateHandoff(data, runner);
+  await save(path, { ...result, snapshot: data });
+  console.log('Generado en vivo', result.generatedAt, result.latencyMs + ' ms', path);
+}
+async function save(path, data) {
+  const temp = path + '.' + randomUUID() + '.tmp';
+  await writeFile(temp, JSON.stringify(data, null, 2) + '\n');
+  await rename(temp, path);
 }
 run().catch(error => { console.error(error.message); process.exitCode = 1; });
