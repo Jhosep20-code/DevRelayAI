@@ -8,4 +8,5 @@
 - Revisión de contenido: cero inferencias, motivo desconocido y dos sugerencias de revisión. Ninguna atribuye pruebas, tareas ni decisiones al equipo. Caso de una línea.
 - Segunda ejecución sin cargar credenciales de IA: acierto de caché fechado. Pruebas de cambio de HEAD, evidencia, modelo y versión del prompt.
 - `node --test`: 8/8 aprobadas, incluidas cuota simulada, filtro de archivos y generación reproducible del historial Git.
-- Día 1: publicación de la demo controlada sujeta a autorización. Benchmark y preparación de entrevistas en curso.
+- [Benchmark y validación](docs/INVESTIGACION_Y_VALIDACION.md): cinco fuentes oficiales, guía de tres preguntas y dos casos comparables con SHA y respuestas cotejadas en Git.
+- Pendientes externos del día 1: destino y autorización para publicar la demo controlada; destinatarios y canal para entrevistas. Cero invitaciones enviadas y cero participantes medidos.
