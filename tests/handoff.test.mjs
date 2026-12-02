@@ -2,8 +2,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { cloudflareRunner, generateHandoff, validateHandoff } from '../src/worker/handoff.mjs';
+import { cacheKey } from '../scripts/g1.mjs';
 
 const data = JSON.parse(readFileSync(new URL('../docs/evidencias/github.json', import.meta.url)));
+test('un cambio de HEAD, evidencia, modelo o prompt invalida el relevo almacenado', () => {
+  const original = cacheKey(data, 'model', 'v1');
+  assert.equal(cacheKey({ ...data, fetchedAt: 'later', quotaRemaining: '0' }, 'model', 'v1'), original);
+  for (const update of [{ head: 'f'.repeat(40) }, { evidence: [] }]) {
+    assert.notEqual(cacheKey({ ...data, ...update }, 'model', 'v1'), original);
+  }
+  assert.notEqual(cacheKey(data, 'model', 'v2'), original);
+  assert.notEqual(cacheKey(data, 'other', 'v1'), original);
+});
 // Test-only candidate against the captured GitHub diff, never a stored AI result.
 const candidate = { hechos: [{ texto: 'README cambia World a world.', ids: ['E001'] }],
   inferencias: [], desconocidos: ['Se desconoce el motivo.'], pasosSugeridos: [] };

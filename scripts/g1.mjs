@@ -1,7 +1,12 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 import { snapshot } from '../src/worker/github.mjs';
 import { cloudflareRunner, generateHandoff, model, promptVersion, validateHandoff } from '../src/worker/handoff.mjs';
+
+export function cacheKey({ fetchedAt, quotaRemaining, ...context }, modelName, version) {
+  return createHash('sha256').update(JSON.stringify([modelName, version, context])).digest('hex');
+}
 
 async function run() {
   const mode = process.argv[2];
@@ -13,11 +18,11 @@ async function run() {
     console.log(data.repository, data.head, data.evidence.length, 'fragmentos', 'cuota', data.quotaRemaining);
     return;
   }
-  const { fetchedAt, quotaRemaining, ...context } = data;
-  const key = createHash('sha256').update(JSON.stringify([model, promptVersion, context])).digest('hex');
+  const key = cacheKey(data, model, promptVersion);
   const path = 'docs/evidencias/handoff-' + key + '.json';
   try {
     const saved = JSON.parse(await readFile(path, 'utf8'));
+    if (cacheKey(saved.snapshot, saved.model, saved.promptVersion) !== key) throw Error('Snapshot distinto');
     validateHandoff(saved.handoff, data.evidence);
     console.log('Caché', saved.generatedAt, path);
     return;
@@ -35,4 +40,6 @@ async function save(path, data) {
   await writeFile(temp, JSON.stringify(data, null, 2) + '\n');
   await rename(temp, path);
 }
-run().catch(error => { console.error(error.message); process.exitCode = 1; });
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  run().catch(error => { console.error(error.message); process.exitCode = 1; });
+}
