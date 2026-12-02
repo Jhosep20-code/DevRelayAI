@@ -1,0 +1,46 @@
+{
+  "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "promptVersion": "g1.2",
+  "generatedAt": "2026-12-02T19:51:16.255Z",
+  "latencyMs": 4393,
+  "attempts": 1,
+  "handoff": {
+    "hechos": [
+      {
+        "texto": "El archivo README ha sido modificado",
+        "ids": [
+          "E001"
+        ]
+      }
+    ],
+    "inferencias": [],
+    "desconocidos": [
+      "El motivo del cambio de mayúsculas a minúsculas en la primera letra de 'World'"
+    ],
+    "pasosSugeridos": [
+      "Revisar el cambio en el contexto del proyecto para entender su impacto",
+      "Verificar si el cambio de mayúsculas a minúsculas es consistente con las convenciones de estilo del proyecto"
+    ]
+  },
+  "snapshot": {
+    "repository": "octocat/Hello-World",
+    "branch": "octocat-patch-1",
+    "base": "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d",
+    "head": "b1b3f9723831141a31a1a7252a213e216ea76e56",
+    "mergeBase": "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d",
+    "fetchedAt": "2026-12-02T19:51:11.858Z",
+    "quotaRemaining": "53",
+    "evidence": [
+      {
+        "id": "E001",
+        "path": "README",
+        "status": "modified",
+        "excerpt": "@@ -1 +1 @@\n-Hello World!\n+Hello world!",
+        "url": "https://github.com/octocat/Hello-World/compare/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d...b1b3f9723831141a31a1a7252a213e216ea76e56"
+      }
+    ],
+    "omitted": 0,
+    "shortened": 0,
+    "githubFileLimit": false
+  }
+}

@@ -1,13 +1,11 @@
-# Estado del proyecto
+﻿# Estado del proyecto
 
-- 2026-12-02 | Día 1, G1 abierto.
-- GitHub REST público respondió a dos consultas de rama y una comparación por SHA. Cuota restante en la última respuesta: 56.
-- Fuente fija de viabilidad: octocat/Hello-World. E001 documenta el cambio de «World» a «world» en README. SHA, diff y enlace en [la captura](docs/evidencias/github.json).
-- Demo controlada local: `npm run demo` crea tres ramas con autores ficticios y casos de solapamiento positivo y negativo. Publicación pendiente de autorización.
-- Pruebas: `node --test tests/github.test.mjs`, 3/3 aprobadas (filtrado y límites, cuota, Git reproducible).
-- Motor local: JSON en español, validación Zod y pertenencia de IDs, presupuesto de entrada/salida, un reintento de formato y caché por snapshot/modelo/prompt.
-- Prueba completa: `node --test`, 7/7 aprobadas. Las respuestas de modelo en estas pruebas son dobles de prueba.
-- Cloudflare documenta 10 000 neuronas diarias gratuitas y modo JSON para el modelo candidato. [Cuotas](https://developers.cloudflare.com/workers-ai/platform/pricing/) · [Modelos JSON](https://developers.cloudflare.com/workers-ai/features/json-mode/)
-- Bloqueo confirmado al ejecutar el CLI: faltan CLOUDFLARE_ACCOUNT_ID y CLOUDFLARE_API_TOKEN. Sin inferencia real, latencia medida ni comprobación de cuota de la cuenta.
-- Para continuar: en una cuenta Workers Free, guardar ambas variables en `.dev.vars` (ignorado por Git), una asignación por línea, y ejecutar `npm run handoff -- --workers-free`. [Credenciales REST](https://developers.cloudflare.com/workers-ai/get-started/rest-api/)
-- Cierre de G1 pendiente: revisar en español cada afirmación del JSON real frente a E001 y conservar el resultado con su fecha y latencia.
+- 2026-12-02 | G1 aprobado para un cambio simple y público de README.
+- GitHub REST resolvió base y HEAD de octocat/Hello-World. El snapshot final registró 57 consultas restantes. Demo controlada local con tres autores ficticios, cuatro ramas y dos casos de solapamiento.
+- Workers Free confirmado por el usuario. La API respondió con el modelo @cf/meta/llama-3.3-70b-instruct-fp8-fast. Saldo exacto de neuronas de la cuenta sin medir.
+- g1.1 agotó los dos intentos de formato. g1.2 produjo JSON válido en 4393 ms, con un hecho demasiado general. g1.3 precisó ambas formas del texto en el primer intento (3778 ms).
+- [Relevo real g1.3](docs/evidencias/handoff-44673f89a801b0e0cf958203b52f95e906a9c9419a1a02ba677f090476ba9ecb.json). Cotejo con el diff: 1/1 hecho respaldado por E001, de «Hello World!» a «Hello world!». Enlace GitHub con HTTP 200.
+- Revisión de contenido: cero inferencias, motivo desconocido y dos sugerencias de revisión. Ninguna atribuye pruebas, tareas ni decisiones al equipo. Caso de una línea.
+- Segunda ejecución sin cargar credenciales de IA: acierto de caché fechado. Pruebas de cambio de HEAD, evidencia, modelo y versión del prompt.
+- `node --test`: 8/8 aprobadas, incluidas cuota simulada, filtro de archivos y generación reproducible del historial Git.
+- Día 1: publicación de la demo controlada sujeta a autorización. Benchmark y preparación de entrevistas en curso.
