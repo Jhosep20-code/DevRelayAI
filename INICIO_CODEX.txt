@@ -1,0 +1,7 @@
+Lee AGENTS.md, STATUS.md y docs/PLAN_MAESTRO.md. Inspecciona únicamente este proyecto y conserva cualquier avance existente.
+
+Ejecuta el hito G1 del día 1: prueba de viabilidad GitHub REST + Workers AI, repositorio demo reproducible, primer relevo real con JSON validado y catálogo de evidencias. Prioriza probar integraciones y cuotas antes de construir la UI. Implementa y ejecuta las pruebas locales que sean posibles; no te limites a planificar.
+
+No agregues alcance, agentes o dependencias innecesarias. No contrates servicios ni publiques repositorios o despliegues sin autorización. Si falta acceso externo, indica el comando exacto que debo ejecutar sin pedir secretos por chat y avanza en tareas locales independientes. No inventes resultados.
+
+Actualiza STATUS.md y detente en G1 o ante un bloqueo que requiera mi intervención. Resumen máximo 8 líneas: cambios, pruebas, bloqueos y siguiente paso.
