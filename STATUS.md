@@ -1,11 +1,8 @@
 # Estado del proyecto
 
-- Fecha inicial: 2026-12-02.
-- Estado: planificación lista; implementación y pruebas pendientes.
-- Hito actual: Día 1 — viabilidad GitHub + Workers AI.
-- Próximo paso: inspeccionar entorno y obtener primer relevo real verificable.
-- Evidencias ejecutadas: ninguna todavía.
-- Bloqueos: acceso a GitHub/Cloudflare y cuota de IA por verificar.
-- Entrega interna: al terminar el día 3; entrega oficial comunicada: domingo 6 de diciembre, medianoche. Revisar interpretación exacta del cierre con reclutador si fuera necesario.
-
-Actualizar al cerrar cada hito (máx. 30 líneas). Registrar comandos y resultados reales, no secretos.
+- 2026-12-02 | Día 1, G1 abierto.
+- GitHub REST público respondió a dos consultas de rama y una comparación por SHA. Cuota restante en la última respuesta: 56.
+- Fuente fija de viabilidad: octocat/Hello-World. E001 documenta el cambio de «World» a «world» en README. SHA, diff y enlace en [la captura](docs/evidencias/github.json).
+- Demo controlada local: `npm run demo` crea tres ramas con autores ficticios y casos de solapamiento positivo y negativo. Publicación pendiente de autorización.
+- Pruebas: `node --test tests/github.test.mjs`, 3/3 aprobadas (filtrado y límites, cuota, Git reproducible).
+- Pendiente: ejecutar Workers AI en una cuenta Free y verificar referencias y contenido de la salida real.
