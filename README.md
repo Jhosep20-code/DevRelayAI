@@ -1,5 +1,7 @@
 # DevRelay AI
 
+[Abrir la demo pública](https://devrelay-ai.jnsoluciones.workers.dev)
+
 Demo sin login para continuar una rama con un resumen en español, consultar los cambios que lo respaldan y transferir la responsabilidad entre perfiles ficticios. El Worker lee exclusivamente [Jhosep20-code/devrelay-demo](https://github.com/Jhosep20-code/devrelay-demo).
 
 ## Ejecutar en local

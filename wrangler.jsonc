@@ -1,9 +1,11 @@
 {
   "name": "devrelay-ai",
+  "workers_dev": true,
+  "preview_urls": false,
   "main": "src/worker/app.mjs",
   "compatibility_date": "2026-11-01",
   "assets": { "directory": "./dist", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
-  "d1_databases": [{ "binding": "DB", "database_name": "devrelay-ai", "database_id": "00000000-0000-0000-0000-000000000001", "migrations_dir": "migrations" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "devrelay-ai-db", "database_id": "0f9dde3c-c8c2-4548-8b20-adf271f5983a", "migrations_dir": "migrations" }],
   "ai": { "binding": "AI" },
   "env": {
     "local": {
