@@ -78,7 +78,7 @@ export function cloudflareRunner(account, token, request = fetch) {
   }
   return async (name, input) => {
     const response = await request('https://api.cloudflare.com/client/v4/accounts/' + account + '/ai/run/' + name, {
-      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(45000),
+      method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(45000),
       headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
       body: JSON.stringify(input)
     });

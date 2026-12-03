@@ -7,7 +7,7 @@ const sha = /^[a-f0-9]{40}$/;
 async function read(path, immutable = false) {
   const res = await fetch('https://api.github.com/repos/' + repo + path, {
     headers: { 'User-Agent': 'DevRelay-AI', Accept: 'application/vnd.github+json' },
-    redirect: 'error', signal: AbortSignal.timeout(12000),
+    redirect: 'manual', signal: AbortSignal.timeout(12000),
     cf: { cacheTtl: immutable ? 3600 : 0 }
   });
   if (!res.ok) throw Error('GitHub HTTP ' + res.status);
