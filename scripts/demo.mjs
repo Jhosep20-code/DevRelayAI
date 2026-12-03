@@ -27,6 +27,8 @@ for (const [branch, author, file, contents, message] of [
 ]) {
   git('switch', '-q', '-c', branch, 'main');
   commit(author, 2, file, contents, message);
+  if (branch === 'batch') commit(author, 3, 'batch.json', '{"size":5}', 'Documenta el tamaño de lote en configuración');
+  if (branch === 'retry') commit(author, 3, 'retry.json', '{"limit":2}', 'Añade el límite de reintentos en configuración');
 }
 git('switch', '-q', 'main');
 console.log(dir);

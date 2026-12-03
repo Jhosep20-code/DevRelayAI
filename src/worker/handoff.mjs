@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const model = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
-export const promptVersion = 'g1.3';
+export const promptVersion = 'g2.2';
 const sentence = z.string().trim().min(1).max(380).refine(s => !/https?:\/\/|www\./i.test(s));
 const claim = z.strictObject({ texto: sentence, ids: z.array(z.string()).min(1).max(6) });
 const schema = z.strictObject({
@@ -14,6 +14,9 @@ export function validateHandoff(raw, evidence) {
   const ids = new Set(evidence.map(item => item.id));
   for (const item of [...result.hechos, ...result.inferencias]) {
     if (item.ids.some(id => !ids.has(id))) throw Error('Referencia fuera del catálogo');
+    for (const literal of item.texto.match(/\{[^{}\n]*:[^{}\n]*\}/g) ?? []) {
+      if (!evidence.some(e => item.ids.includes(e.id) && e.excerpt.includes(literal))) throw Error('Literal sin respaldo');
+    }
   }
   return result;
 }
@@ -24,6 +27,7 @@ const instructions = [
   'Devuelve exclusivamente un objeto JSON con hechos, inferencias, desconocidos y pasosSugeridos.',
   'hechos e inferencias son arrays de {"texto":"afirmación breve","ids":["E001"]}. Cita solo IDs recibidos que respalden esa afirmación.',
   'En hechos escribe qué contenido se quitó y qué contenido se añadió al archivo. Cita ambas formas tal como aparecen, respetando mayúsculas. Es insuficiente decir solo que el archivo fue modificado.',
+  'Para archivos JSON, describe en prosa el nombre de la clave y su valor; no reproduzcas el objeto como código. Distingue un archivo nuevo de una sustitución.',
   'Deja inferencias vacío si el cambio es autoexplicativo. desconocidos y pasosSugeridos son arrays de frases.',
   'Expresa la incertidumbre y formula los pasos como sugerencias. No inventes motivos, responsables, pruebas ni tareas pendientes. No añadas URLs.'
 ].join(' ');
@@ -31,14 +35,26 @@ const instructions = [
 export async function generateHandoff(data, runModel) {
   if (!data.evidence.length) throw Error('Sin evidencia textual para generar un relevo');
   const content = JSON.stringify({
-    fragmentos: data.evidence.map(({ id, path, status, excerpt }) => ({ id, path, status, excerpt })),
+    fragmentos: data.evidence.map(({ id, path, status, excerpt }) => {
+      const fragment = { id, path, status, excerpt };
+      if (status === 'added' && path.endsWith('.json')) {
+        const added = excerpt.split('\n').filter(line => line.startsWith('+')).map(line => line.slice(1)).join('\n');
+        try {
+          const value = JSON.parse(added);
+          if (value && typeof value === 'object' && !Array.isArray(value)) {
+            fragment.camposAñadidos = Object.entries(value).map(([clave, valor]) => ({ clave, valor }));
+          }
+        } catch { /* A partial patch may not contain an entire JSON document. */ }
+      }
+      return fragment;
+    }),
     archivosOmitidos: data.omitted, fragmentosRecortados: data.shortened, posibleLimiteGitHub: data.githubFileLimit
   });
   const start = Date.now();
   for (let attempt = 1; attempt <= 2; attempt++) {
     const raw = await runModel(model, {
       messages: [
-        { role: 'system', content: instructions + (attempt === 2 ? ' Corrige el formato e identifica las evidencias solo en ids.' : '') },
+        { role: 'system', content: instructions + (attempt === 2 ? ' Corrige las citas. Explica claves y valores con palabras en español, sin llaves.' : '') },
         { role: 'user', content }
       ], max_tokens: 512, temperature: 0,
       response_format: { type: 'json_schema', json_schema: z.toJSONSchema(schema, { target: 'draft-7' }) }
@@ -49,7 +65,7 @@ export async function generateHandoff(data, runModel) {
     } catch (err) {
       if (attempt === 2) {
         const reason = err instanceof z.ZodError ? err.issues[0].code :
-          err instanceof SyntaxError ? 'JSON inválido' : 'ID inválido';
+          err instanceof SyntaxError ? 'JSON inválido' : 'evidencia insuficiente';
         throw Error('Workers AI devolvió dos relevos inválidos (' + reason + ')');
       }
     }
