@@ -12,7 +12,7 @@ test('genera el relevo de guide mediante la integración real de Workers AI', as
   console.log(JSON.stringify({branch:record.branch,fromCache:record.fromCache,latencyMs:record.latencyMs,hechos:record.handoff.hechos}));
 });
 
-test('revisar un relevo multiarchivo, reenviarlo y aceptar en una sesión aislada', async ({ page, browser }) => {
+test('revisar un relevo multiarchivo, reenviarlo y aceptar en una sesión aislada', async ({ page, browser, baseURL }) => {
   await page.goto('/');
   await expect(page.getByRole('heading',{name:'Relevos de rama'})).toBeVisible();
   await expect(page.getByRole('complementary').getByText('limits.js',{exact:true})).toBeVisible();
@@ -34,7 +34,7 @@ test('revisar un relevo multiarchivo, reenviarlo y aceptar en una sesión aislad
   await expect(page.getByRole('heading',{name:/Ana → Luis · Aceptado/})).toBeVisible();
   await page.reload();
   await expect(page.getByText(/Responsable Luis/)).toBeVisible();
-  const other = await browser.newContext({baseURL:'http://127.0.0.1:8797', viewport:{width:390,height:844}});
+  const other = await browser.newContext({baseURL, viewport:{width:390,height:844}});
   try {
     const mobile = await other.newPage();
     await mobile.goto('/');

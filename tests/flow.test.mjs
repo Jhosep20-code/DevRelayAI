@@ -74,5 +74,16 @@ test('Hono y D1 aíslan sesiones y aplican corrección, revisión, obsolescencia
     const other=(await call('demo',b)).json;
     assert.equal(other.handoffs.length,0);
     assert.equal(other.branches[0].owner,'Ana');
+    // Exercise both ceilings on isolated D1 without making paid or live requests.
+    tips={...tips,batch:'e'.repeat(40)};
+    const beforeLimit=calls;
+    const window=Math.floor(Date.now()/86400000);
+    const sessionKey='ai:'+b.slice('relay='.length)+':'+window;
+    await DB.prepare('INSERT OR REPLACE INTO usage VALUES(?,?,?)').bind(sessionKey,6,(window+1)*86400000).run();
+    await call('handoffs',b,form,429);
+    await DB.prepare('DELETE FROM usage WHERE key=?').bind(sessionKey).run();
+    await DB.prepare('UPDATE usage SET count=18 WHERE key=?').bind('ai:global:'+window).run();
+    await call('handoffs',b,form,429);
+    assert.equal(calls,beforeLimit);
   } finally { await platform.dispose(); }
 });
