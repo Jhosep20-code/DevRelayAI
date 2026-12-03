@@ -1,7 +1,6 @@
 // Fixed server-side source for the G1 integration probe.
 export const repository = 'octocat/Hello-World';
 const api = 'https://api.github.com/repos/' + repository;
-const web = 'https://github.com/' + repository;
 const sha = /^[0-9a-f]{40}$/;
 const excluded = /(^|\/)(?:\.env[^/]*|\.dev\.vars[^/]*|\.git|\.npmrc|\.netrc|\.ssh|secrets?|credentials?|dist|build|coverage|vendor|node_modules|generated|__generated__)(?:\.|\/|$)|(?:\.lock|lock\.json|lock\.yaml|\.min\.\w+|\.map|\.pem|\.key|\.p12|\.generated\.\w+)$/i;
 const textFile = /(?:^|\/)README$|\.(?:md|txt|js|mjs|ts|tsx|jsx|css|html|py|go|rs|java|json|ya?ml)$/i;
@@ -36,7 +35,7 @@ export async function snapshot(request = fetch) {
   async function get(path) {
     const res = await request(api + path, {
       headers: { 'User-Agent': 'DevRelay-G1', Accept: 'application/vnd.github+json' },
-      signal: AbortSignal.timeout(20000), redirect: 'error'
+      signal: AbortSignal.timeout(20000), redirect: 'manual'
     });
     if (!res.ok) throw Error('GitHub HTTP ' + res.status + ', cuota restante ' + res.headers.get('x-ratelimit-remaining'));
     quota.push(res.headers.get('x-ratelimit-remaining'));

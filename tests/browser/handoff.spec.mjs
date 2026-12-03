@@ -1,0 +1,45 @@
+import { expect, test } from '@playwright/test';
+
+test('genera el relevo de guide mediante la integración real de Workers AI', async ({ page }) => {
+  test.skip(process.env.RUN_LIVE_AI !== '1', 'Prueba opcional con la cuota de Workers Free.');
+  await page.goto('/');
+  await page.getByRole('button',{name:/guide Eva/}).click();
+  await page.getByLabel('Perfil ficticio').selectOption('Eva');
+  await page.getByRole('button',{name:'Generar relevo con IA'}).click();
+  await expect(page.getByRole('link',{name:/E001 · README.md/})).toBeVisible({timeout:65000});
+  const data = await (await page.request.get('/api/demo')).json();
+  const record = data.handoffs.find(r=>r.branch==='guide');
+  console.log(JSON.stringify({branch:record.branch,fromCache:record.fromCache,latencyMs:record.latencyMs,hechos:record.handoff.hechos}));
+});
+
+test('revisar un relevo multiarchivo, reenviarlo y aceptar en una sesión aislada', async ({ page, browser }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading',{name:'Relevos de rama'})).toBeVisible();
+  await expect(page.getByRole('complementary').getByText('limits.js',{exact:true})).toBeVisible();
+  await page.getByLabel('Nota humana').fill('Verifica el nuevo tamaño.');
+  await page.getByRole('button',{name:'Generar relevo con IA'}).click();
+  await expect(page.getByText(/IA · Caché/)).toBeVisible();
+  await expect(page.getByRole('link',{name:/E001 · batch.json/})).toBeVisible();
+  await expect(page.getByRole('link',{name:/E002 · limits.js/})).toBeVisible();
+  await page.getByLabel('Perfil ficticio').selectOption('Luis');
+  await page.getByLabel('Motivo de corrección').fill('Precisa el archivo.');
+  await page.getByRole('button',{name:'Solicitar corrección'}).click();
+  await expect(page.getByRole('heading',{name:/Ana → Luis · Corrección solicitada/})).toBeVisible();
+  await page.getByLabel('Perfil ficticio').selectOption('Ana');
+  await page.getByLabel('Nota humana').fill('El valor figura en batch.json.');
+  await page.getByRole('button',{name:'Reenviar relevo'}).click();
+  await expect(page.getByRole('heading',{name:/Ana → Luis · Pendiente/})).toBeVisible();
+  await page.getByLabel('Perfil ficticio').selectOption('Luis');
+  await page.getByRole('button',{name:'Aceptar responsabilidad'}).click();
+  await expect(page.getByRole('heading',{name:/Ana → Luis · Aceptado/})).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/Responsable Luis/)).toBeVisible();
+  const other = await browser.newContext({baseURL:'http://127.0.0.1:8797', viewport:{width:390,height:844}});
+  try {
+    const mobile = await other.newPage();
+    await mobile.goto('/');
+    await expect(mobile.getByText(/Responsable Ana/)).toBeVisible();
+    await expect(mobile.getByRole('heading',{name:'Historial de la rama'})).toHaveCount(0);
+    expect(await mobile.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+  } finally { await other.close(); }
+});

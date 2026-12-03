@@ -1,0 +1,12 @@
+@import "tailwindcss";
+:root{font-family:Inter,"Segoe UI",sans-serif;color:#20332a;background:#f5f6f0;font-size:16px}
+header{background:#192e24;color:#f4f8ed;min-height:68px;padding:12px max(5vw,18px);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:1.4rem;font-weight:700;letter-spacing:-.06em}.brand span{display:inline-block;border:1px solid #9dcc89;border-radius:6px;padding:0 7px;color:#b9f39c}.brand b{color:#bbec9e}
+.profile{display:flex;align-items:center;gap:20px;font-size:.85rem}.profile label{display:flex;align-items:center;gap:8px}.profile select{color:#20332a}
+main{width:min(1140px,92%);margin:32px auto 70px}.intro{margin-bottom:26px}h1{font-size:clamp(2.25rem,5vw,3.9rem);line-height:1.1;font-weight:650;letter-spacing:-.06em;margin:5px 0 12px}h2{font-weight:650;font-size:1.25rem;letter-spacing:-.025em;margin-bottom:12px}h4{font-weight:bold;margin:18px 0 5px}
+.eyebrow,small{font-size:.82rem;color:#506557}.eyebrow{text-transform:uppercase;letter-spacing:.09em;font-weight:650}.branch{font-family:monospace;font-size:2rem}
+.panel,aside section,nav{border:1px solid #cbd4c5;background:#fff;border-radius:12px}.panel,aside section{padding:22px;margin-bottom:16px}aside section{background:#edf3e6;margin-top:18px}
+nav{overflow:hidden}nav button{display:flex;justify-content:space-between;width:100%;border:0;border-radius:0;padding:12px 15px}nav button[aria-pressed=true]{background:#d9ebcb;box-shadow:inset 4px 0 #437a45}
+form{display:grid;gap:12px;margin-top:14px}label{display:grid;gap:5px;font-weight:550}select,textarea,button{border:1px solid #abbba7;background:white;border-radius:6px;padding:7px 10px}textarea{min-height:60px}button,summary{cursor:pointer}button{width:fit-content;font-weight:600}button.primary{background:#255d3b;color:white;border-color:#255d3b}button:disabled{opacity:.6;cursor:default}
+a{color:#20603b;text-decoration:underline;text-underline-offset:3px}.cite,code,pre{font-family:ui-monospace,monospace;font-size:.87rem}.cite{margin-right:4px}
+details{margin-top:12px}p{margin:7px 0}pre{background:#edf3ec;margin:5px 0 12px;padding:12px;border-radius:6px;overflow:auto}ul{list-style:disc;padding-left:20px}li{margin:3px 0}[role=alert]{background:#fff1cf;padding:12px;border-radius:6px}:focus-visible{outline:3px solid #478348;outline-offset:2px}
