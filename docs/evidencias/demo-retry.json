@@ -1,0 +1,75 @@
+{
+  "snapshot": {
+    "repository": "Jhosep20-code/devrelay-demo",
+    "branch": "retry",
+    "base": "c025574531afb093c322701fe7fa4998ed4fa1ec",
+    "head": "62fca4cb306586365dac07811bc61f18565e804e",
+    "mergeBase": "c025574531afb093c322701fe7fa4998ed4fa1ec",
+    "url": "https://github.com/Jhosep20-code/devrelay-demo/compare/c025574531afb093c322701fe7fa4998ed4fa1ec...62fca4cb306586365dac07811bc61f18565e804e",
+    "active": true,
+    "paths": [
+      "limits.js",
+      "retry.json"
+    ],
+    "commits": [
+      {
+        "title": "Reduce el lote a dos",
+        "url": "https://github.com/Jhosep20-code/devrelay-demo/commit/4df2d9b31fae4e53004b7d096eb215d800d415bc"
+      },
+      {
+        "title": "Añade el límite de reintentos en configuración",
+        "url": "https://github.com/Jhosep20-code/devrelay-demo/commit/62fca4cb306586365dac07811bc61f18565e804e"
+      }
+    ],
+    "commitsPartial": false,
+    "evidence": [
+      {
+        "id": "E001",
+        "path": "limits.js",
+        "status": "modified",
+        "excerpt": "@@ -1 +1 @@\n-export const limit = 3;\n+export const limit = 2;",
+        "url": "https://github.com/Jhosep20-code/devrelay-demo/compare/c025574531afb093c322701fe7fa4998ed4fa1ec...62fca4cb306586365dac07811bc61f18565e804e"
+      },
+      {
+        "id": "E002",
+        "path": "retry.json",
+        "status": "added",
+        "excerpt": "@@ -0,0 +1 @@\n+{\"limit\":2}",
+        "url": "https://github.com/Jhosep20-code/devrelay-demo/compare/c025574531afb093c322701fe7fa4998ed4fa1ec...62fca4cb306586365dac07811bc61f18565e804e"
+      }
+    ],
+    "omitted": 0,
+    "shortened": 0,
+    "githubFileLimit": false
+  },
+  "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "promptVersion": "g2.2",
+  "generatedAt": "2026-12-03T17:49:08.224Z",
+  "latencyMs": 5763,
+  "attempts": 1,
+  "handoff": {
+    "hechos": [
+      {
+        "texto": "El archivo limits.js fue modificado, cambiando export const limit = 3; por export const limit = 2;",
+        "ids": [
+          "E001"
+        ]
+      },
+      {
+        "texto": "Se agregó el archivo retry.json con la clave limit y valor 2",
+        "ids": [
+          "E002"
+        ]
+      }
+    ],
+    "inferencias": [],
+    "desconocidos": [
+      "El propósito del cambio en el archivo limits.js",
+      "La relación entre el archivo retry.json y el cambio en limits.js"
+    ],
+    "pasosSugeridos": [
+      "Revisar la documentación para entender el propósito del cambio en el archivo limits.js",
+      "Investigar la relación entre el archivo retry.json y el cambio en limits.js"
+    ]
+  }
+}

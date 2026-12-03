@@ -25,7 +25,7 @@ test('dos repos demo tienen SHA idénticos, tres autores y los solapamientos pre
   const git = (dir, ...args) => execFileSync('git', ['-C', dir, ...args], {encoding: 'utf8'}).trim();
   assert.equal(git(first, 'show-ref'), git(second, 'show-ref'));
   assert.equal(new Set(git(first, 'log', '--all', '--format=%an').split(/\r?\n/)).size, 3);
-  for (const [branch, file] of [['batch','limits.js'], ['retry','limits.js'], ['guide','README.md']]) {
-    assert.equal(git(first, 'diff', '--name-only', 'main...' + branch), file);
+  for (const [branch, paths] of [['batch',['batch.json','limits.js']], ['retry',['limits.js','retry.json']], ['guide',['README.md']]]) {
+    assert.deepEqual(git(first, 'diff', '--name-only', 'main...' + branch).split(/\r?\n/), paths);
   }
 });

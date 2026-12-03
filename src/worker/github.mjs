@@ -13,7 +13,7 @@ export function redact(text) {
     .replace(/((?:token|password|passwd|secret|api[_-]?key)["']?\s*[:=]\s*)[^\r\n]+/gi, '$1[redactado]');
 }
 
-export function catalog(files, base, head) {
+export function catalog(files, base, head, repo = repository) {
   if (![base, head].every(value => sha.test(value))) throw Error('SHA inválido');
   const evidence = [];
   let shortened = 0;
@@ -25,7 +25,7 @@ export function catalog(files, base, head) {
     evidence.push({
       id: 'E' + String(evidence.length + 1).padStart(3, '0'),
       path: file.filename, status: file.status, excerpt: patch.slice(0, 1000),
-      url: web + '/compare/' + base + '...' + head
+      url: 'https://github.com/' + repo + '/compare/' + base + '...' + head
     });
   }
   return { evidence, omitted: files.length - evidence.length, shortened, githubFileLimit: files.length >= 300 };
