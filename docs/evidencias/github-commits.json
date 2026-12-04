@@ -1,6 +1,6 @@
 {
   "repository": "Jhosep20-code/devrelay-demo",
-  "recordedAt": "2026-12-04T19:04:34.388Z",
+  "recordedAt": "2026-12-04T19:30:25.757Z",
   "source": "GET /repos/Jhosep20-code/devrelay-demo/commits/:sha (anónimo, solo lectura)",
   "commits": {
     "1a39c34942d57fe385daed036e8a261db2c96ebf": {
@@ -132,6 +132,32 @@
       ],
       "filesPartial": false,
       "url": "https://github.com/Jhosep20-code/devrelay-demo/commit/77f4868d8ce6d95de5d49a5ac114bd5fe0ea6058"
+    },
+    "09bb4c2b8203c58e1744f179809557c62eb518b4": {
+      "sha": "09bb4c2b8203c58e1744f179809557c62eb518b4",
+      "title": "Explica dónde ajustar lote y reintentos",
+      "message": "Explica dónde ajustar lote y reintentos",
+      "author": "Eva (demo)",
+      "date": "2026-12-04T19:23:59Z",
+      "parents": [
+        "77f4868d8ce6d95de5d49a5ac114bd5fe0ea6058"
+      ],
+      "stats": {
+        "additions": 2,
+        "deletions": 0
+      },
+      "files": [
+        {
+          "path": "README.md",
+          "status": "modified",
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -1 +1,3 @@\n # Guía del lote\n+\n+Ajusta el tamaño en `batch.json` y el número de reintentos en `retry.json`.",
+          "truncated": false
+        }
+      ],
+      "filesPartial": false,
+      "url": "https://github.com/Jhosep20-code/devrelay-demo/commit/09bb4c2b8203c58e1744f179809557c62eb518b4"
     }
   }
 }
