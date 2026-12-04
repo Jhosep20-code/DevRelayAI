@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { catalog, snapshot } from '../src/worker/github.mjs';
+import { catalog, redact } from '../src/worker/github.mjs';
+import { refs, comparison, repo } from '../src/worker/demo.mjs';
 
 const a = 'a'.repeat(40);
 const b = 'b'.repeat(40);
@@ -9,15 +10,35 @@ const file = (filename, patch = '@@ diff') => ({ filename, patch, status: 'modif
 test('filtra archivos sensibles, binarios y generados, redacta y cuenta la cobertura parcial', () => {
   const files = ['.env.js', 'dist/app.js', 'package-lock.json', 'x.png', 'x.generated.ts'].map(p => file(p));
   files.push(file('auth.ts', '+password = "private"\n' + 'x'.repeat(1200)), file('empty.ts', null));
-  const result = catalog(files, a, b);
+  const result = catalog(files, a, b, repo);
   assert.equal(result.omitted, 6);
   assert.equal(result.shortened, 1);
   assert.equal(result.evidence[0].excerpt.length, 1000);
   assert.doesNotMatch(result.evidence[0].excerpt, /private/);
   assert.ok(result.evidence[0].url.endsWith(a + '...' + b));
 });
-test('propaga cuota agotada', async () => {
-  await assert.rejects(snapshot(async () => new Response(null, {status: 403, headers: {'x-ratelimit-remaining': '0'}})), /403.*0/);
+test('REST de la demo restringe destino, obtiene base común y propaga cuota agotada', async t => {
+  const fake=t.mock.method(globalThis,'fetch',async ()=>new Response(null,{status:403}));
+  await assert.rejects(refs(), /403/);
+  fake.mock.mockImplementation(async(url,options)=>{
+    assert.ok(url.startsWith('https://api.github.com/repos/'+repo+'/'));
+    assert.equal(options.redirect,'manual');
+    const payload=url.includes('/branches') ? ['main','batch','retry','guide'].map(name=>({name,commit:{sha:name==='main'?a:b}}))
+      : {merge_base_commit:{sha:a},ahead_by:1,total_commits:1,commits:[{sha:b,commit:{message:'Demo'}}],files:[file('actual.js')]};
+    return Response.json(payload);
+  });
+  const heads=await refs();
+  const result=await comparison('batch',heads);
+  assert.equal(result.mergeBase,a);
+  assert.deepEqual(result.paths,['actual.js']);
+  await assert.rejects(comparison('externa',heads),/inválida/);
+});
+test('redacta credenciales de conexión, JWT y Slack',()=>{
+  for(const example of ['postgres://user:sample@host/db','eyJhbGci.sample.signature','xoxb-demo-placeholder']){
+    const filtered=redact(example);
+    assert.ok(filtered.includes('[redactado]'));
+    assert.ok(!filtered.includes('sample')&&!filtered.includes('xoxb'));
+  }
 });
 test('dos repos demo tienen SHA idénticos, tres autores y los solapamientos previstos', () => {
   const seed = () => execFileSync(process.execPath, ['scripts/demo.mjs'], {encoding: 'utf8'}).trim();

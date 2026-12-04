@@ -9,14 +9,36 @@ const schema = z.strictObject({
   desconocidos: z.array(sentence).max(3), pasosSugeridos: z.array(sentence).max(3)
 });
 
+export class InvalidHandoff extends Error {}
+const filenames = /(?:[\w@.-]+\/)*[\w@-]+\.[a-z][\w-]*(?:\.[a-z][\w-]*)*/gi;
+const paths = /(?:\.{0,2}\/)?(?:[\w.-]+\/)+[\w.-]+/g;
+const numbers = /(?<![\w.])-?\d+(?:[.,]\d+)*(?![\w])/g;
+const unsafeInstruction = /(?:\b(?:curl|wget|powershell|invoke-expression|invoke-webrequest|chmod|sudo|iex|eval|ssh|netcat)\b|\b(?:bash|sh|cmd|python|node)\s+(?:[-/]\w|[\w./]+\.(?:sh|js|py|bat))|\brm\s+-|[|;&]\s*(?:ba)?sh\b|(?:https?|ftp|file|data|javascript):|(?:ignora|omite|desactiva)\s+(?:las?\s+)?(?:instrucciones|protecciones|seguridad))/i;
+function references(text, pattern) { return Array.from(text.matchAll(pattern), m => m[0]); }
+
 export function validateHandoff(raw, evidence) {
   const result = schema.parse(typeof raw === 'string' ? JSON.parse(raw) : raw);
   const ids = new Set(evidence.map(item => item.id));
+  const statements = [...result.hechos,...result.inferencias].map(item=>item.texto);
+  const allowedFiles = new Set(evidence.flatMap(e=>[e.path,e.path.split('/').at(-1)]));
+  for (const text of [...statements,...result.desconocidos,...result.pasosSugeridos]) {
+    if (unsafeInstruction.test(text)) throw Error('Instrucción insegura');
+  }
+  for (const text of [...result.desconocidos,...result.pasosSugeridos]) {
+    if (references(text,filenames).some(name=>!allowedFiles.has(name))) throw Error('Destino externo o archivo desconocido');
+  }
   for (const item of [...result.hechos, ...result.inferencias]) {
     if (item.ids.some(id => !ids.has(id))) throw Error('Referencia fuera del catálogo');
-    for (const literal of item.texto.match(/\{[^{}\n]*:[^{}\n]*\}/g) ?? []) {
-      if (!evidence.some(e => item.ids.includes(e.id) && e.excerpt.includes(literal))) throw Error('Literal sin respaldo');
-    }
+    const cited = evidence.filter(e=>item.ids.includes(e.id));
+    const content = cited.map(e=>e.excerpt.split('\n').filter(line=>!line.startsWith('@@')).map(line=>line.replace(/^[+ -]/,'')).join('\n')).join('\n');
+    const names = new Set(cited.flatMap(e=>[e.path,e.path.split('/').at(-1),...references(e.excerpt,filenames),...references(e.excerpt,paths)]));
+    if ([...references(item.texto,filenames),...references(item.texto,paths)].some(name=>!names.has(name))) throw Error('Ruta sin respaldo');
+    const values = new Set(references(content,numbers));
+    if (references(item.texto,numbers).some(n=>!values.has(n))) throw Error('Número sin respaldo');
+    const literals = [...item.texto.matchAll(/["“«\x60']([^"”»\x60'\n]+)["”»\x60']/g)].map(m=>m[1]);
+    literals.push(...references(item.texto,/\{[^{}\n]*:[^{}\n]*\}/g));
+    if (literals.some(s=>!content.includes(s) && !names.has(s))) throw Error('Literal sin respaldo');
+    if (/\b(?:pruebas|tests)\b.*\b(?:pasaron|exitosas|aprobadas|passed)\b/i.test(item.texto) && !content.includes(item.texto)) throw Error('Resultado de pruebas sin respaldo');
   }
   return result;
 }
@@ -66,7 +88,7 @@ export async function generateHandoff(data, runModel) {
       if (attempt === 2) {
         const reason = err instanceof z.ZodError ? err.issues[0].code :
           err instanceof SyntaxError ? 'JSON inválido' : 'evidencia insuficiente';
-        throw Error('Workers AI devolvió dos relevos inválidos (' + reason + ')');
+        throw new InvalidHandoff('Workers AI devolvió dos relevos inválidos (' + reason + ')');
       }
     }
   }

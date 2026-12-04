@@ -86,3 +86,44 @@ test('topes de sesiones y solicitudes se aplican por cliente antes de crear más
 test('el timeout del binding libera una solicitud bloqueada',async()=>{
   await assert.rejects(withTimeout(()=>new Promise(()=>{}),10),err=>err.status===504);
 });
+test('respaldo verificado, cobertura del relevo, aceptación simultánea y cookie caducada',async t=>{
+  const {req,session,source,AI,DB}=await fixture(t,[record]);
+  const read=source.comparison;
+  source.comparison=async(...args)=>({...await read(...args),omitted:1,omittedPaths:['generated.js'],shortened:1,commitsPartial:true});
+  // Changed coverage must be represented in the persisted handoff.
+  const a=await session();
+  AI.run=async()=>({response:record.handoff});
+  const res=await req('handoffs',a,form);
+  assert.equal(res.status,201);
+  const id=(await res.json()).id;
+  const view=await (await req('demo',a)).json();
+  assert.deepEqual(view.handoffs[0].coverage.omittedPaths,['generated.js']);
+  assert.equal(view.handoffs[0].coverage.commitsPartial,true);
+  await req('profile',a,{actor:'Luis'});
+  const answers=await Promise.all([1,2].map(()=>req('handoffs/'+id+'/accept',a,{})));
+  assert.deepEqual(answers.map(r=>r.status).sort(),[200,409]);
+  await DB.prepare('UPDATE sessions SET expires=0 WHERE id=?').bind(a.slice(6)).run();
+  assert.equal((await req('profile',a,{actor:'Eva'})).status,401);
+  const renewed=await req('demo',a);
+  assert.notEqual(renewed.headers.get('set-cookie').split(';')[0],a);
+  assert.equal((await renewed.json()).handoffs.length,0);
+});
+test('salida no respaldada devuelve 502 con dos intentos y libera la reserva',async t=>{
+  const {req,session,AI}=await fixture(t);
+  const cookie=await session();
+  let calls=0;
+  AI.run=async()=>{calls++;return {response:{}};};
+  const r=await req('handoffs',cookie,form);
+  assert.equal(r.status,502);
+  assert.match((await r.json()).error,/verificable/);
+  assert.equal(calls,2);
+  AI.run=async()=>({response:record.handoff});
+  assert.equal((await req('handoffs',cookie,form)).status,201);
+});
+test('las capturas verificadas evitan invocar al modelo',async t=>{
+  const {req,session,AI}=await fixture(t,[record]);
+  AI.run=async()=>assert.fail('Inferencia innecesaria');
+  const cookie=await session();
+  assert.equal((await req('handoffs',cookie,form)).status,201);
+  assert.equal((await (await req('demo',cookie)).json()).handoffs[0].fromCache,true);
+});

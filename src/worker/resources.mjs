@@ -2,8 +2,8 @@ import { HTTPException } from 'hono/http-exception';
 import { model, promptVersion } from './handoff.mjs';
 
 export const day = 86400000;
-export const catalogVersion = 'catalog-3';
-const policyVersion = 'validation-3';
+export const catalogVersion = 'catalog-4';
+const policyVersion = 'validation-4';
 export const fail = (status, message) => { throw new HTTPException(status, { message }); };
 export function db(c, sql, ...args) {
   return c.env.DB.prepare(sql).bind(...args);
@@ -15,7 +15,7 @@ export async function digest(text) {
 export async function handoffKey(data, name = model, version = promptVersion) {
   const {repository,branch,base,head,evidence,omitted,shortened,githubFileLimit,commitsPartial} = data;
   return 'ai:' + await digest(JSON.stringify([catalogVersion,policyVersion,name,version,repository,
-    branch,base,head,evidence,omitted,shortened,githubFileLimit,commitsPartial]));
+    branch,base,head,evidence,omitted,data.omittedPaths??[],shortened,githubFileLimit,commitsPartial]));
 }
 export async function cached(c, key) {
   const row = await db(c, 'SELECT data FROM cache WHERE key=? AND expires>?', key, Date.now()).first();

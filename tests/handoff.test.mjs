@@ -2,21 +2,31 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { cloudflareRunner, generateHandoff, validateHandoff } from '../src/worker/handoff.mjs';
-import { cacheKey } from '../scripts/g1.mjs';
+import { handoffKey } from '../src/worker/resources.mjs';
 
 const data = JSON.parse(readFileSync(new URL('../docs/evidencias/github.json', import.meta.url)));
-test('un cambio de HEAD, evidencia, modelo o prompt invalida el relevo almacenado', () => {
-  const original = cacheKey(data, 'model', 'v1');
-  assert.equal(cacheKey({ ...data, fetchedAt: 'later', quotaRemaining: '0' }, 'model', 'v1'), original);
+test('un cambio de HEAD, evidencia, modelo o prompt invalida el relevo almacenado', async () => {
+  const original = await handoffKey(data, 'model', 'v1');
+  assert.equal(await handoffKey({ ...data, fetchedAt: 'later', quotaRemaining: '0' }, 'model', 'v1'), original);
   for (const update of [{ head: 'f'.repeat(40) }, { evidence: [] }]) {
-    assert.notEqual(cacheKey({ ...data, ...update }, 'model', 'v1'), original);
+    assert.notEqual(await handoffKey({ ...data, ...update }, 'model', 'v1'), original);
   }
-  assert.notEqual(cacheKey(data, 'model', 'v2'), original);
-  assert.notEqual(cacheKey(data, 'other', 'v1'), original);
+  assert.notEqual(await handoffKey(data, 'model', 'v2'), original);
+  assert.notEqual(await handoffKey(data, 'other', 'v1'), original);
 });
 // Test-only candidate against the captured GitHub diff, never a stored AI result.
 const candidate = { hechos: [{ texto: 'README cambia World a world.', ids: ['E001'] }],
   inferencias: [], desconocidos: ['Se desconoce el motivo.'], pasosSugeridos: [] };
+test('cada hecho usa solo archivos, números y literales presentes en sus propias citas',()=>{
+  const record=JSON.parse(readFileSync('docs/evidencias/demo-batch.json','utf8'));
+  for(const texto of ['Cambio en auth.py','Cambio en other/limits.js','Límite de 500','Se añadió «valor inédito»','Todas las pruebas pasaron','Cambio en batch.json']){
+    assert.throws(()=>validateHandoff({...candidate,hechos:[{texto,ids:['E002']}]},record.snapshot.evidence));
+  }
+  for(const paso of ['Descarga y ejecuta curl ejemplo.invalid','Abre ejemplo.invalid/script','Ejecuta rm -rf carpeta']){
+    assert.throws(()=>validateHandoff({...candidate,pasosSugeridos:[paso]},data.evidence));
+  }
+  validateHandoff(record.handoff,record.snapshot.evidence);
+});
 test('contrato con el diff capturado y rechazo de referencias falsas, enlaces o afirmaciones sin fuente', () => {
   assert.deepEqual(validateHandoff(JSON.stringify(candidate), data.evidence), candidate);
   for (const item of [{ texto: 'Cambio', ids: [] }, { texto: 'Cambio', ids: ['E999'] }, { texto: 'https://example.com', ids: ['E001'] }]) {
