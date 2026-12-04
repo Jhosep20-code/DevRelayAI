@@ -1,13 +1,13 @@
 # Revisión final · rediseño y cierre local
 
-Fecha: 4 de diciembre de 2026 · Base `b3752e4` (G3 técnico) más el rediseño sin confirmar que dejó Codex. Todo es local: no se desplegó, no se publicó el repositorio principal y no se consumió cuota de Workers AI.
+Fecha: 4 de diciembre de 2026 · Base `b3752e4` (G3 técnico) más el rediseño sin confirmar que dejó Codex. La primera parte fue local. La sección «Despliegue en producción» recoge el despliegue autorizado posterior. El repositorio principal sigue sin publicar.
 
 ## Verificación ejecutada
 
 | Comprobación | Resultado |
 | --- | --- |
 | `npm run typecheck` | Aprobado |
-| `npm test` | 22/22 (20 previas y 2 nuevas sobre commits) |
+| `npm test` | 23/23 (20 previas, 2 sobre commits y 1 sobre el validador) |
 | `npm run build` | Aprobado: 249 kB de JS (77,7 kB gzip) |
 | Playwright (Edge, `OFFLINE_SMOKE=1`, Worker y D1 reales con capturas grabadas) | 2/2 aprobadas. La prueba de IA en vivo se omitió a propósito para no gastar cuota |
 | `npm audit --omit=dev` | 0 vulnerabilidades |
@@ -53,11 +53,41 @@ Comprobados contra el código actual, la suite y el navegador. El rediseño no r
 
 ## Riesgos y límites conocidos
 
-- Producción sigue en G2. G3 y este rediseño requieren aplicar la migración `0002` y desplegar, con autorización.
 - Un commit nuevo que no figure en la captura consume una petición a GitHub (con 60 por hora sin token). Después queda en caché 30 días.
 - La señal de líneas compartidas usa los fragmentos del catálogo, de hasta 1000 caracteres. Si un fragmento está recortado, puede no detectar el solape.
 - Las fechas de los commits son las del repositorio demo sintético.
+- La validación factual es sintáctica: comprueba citas, cifras, archivos y literales, no el significado. En producción, el relevo real de `guide` presentó como añadida una línea de contexto ya existente, y aun así superó la validación. La interfaz pide revisar cada fragmento antes de aceptar.
+- La transferencia solo cambia el responsable dentro de la sesión de DevRelay. No modifica permisos, ramas ni datos en GitHub. Cada visitante parte de los responsables iniciales.
 
 ## Capturas
 
 [Escritorio](capturas/escritorio.png), [relevo](capturas/relevo.png), [commit](capturas/commit.png), [radar](capturas/radar.png), [móvil](capturas/movil.png) y [commit en móvil](capturas/movil-commit.png). Se generan con `CAPTURE_UI=1 OFFLINE_SMOKE=1 npm run test:browser`.
+
+## Ajustes finales de texto
+
+- «Sin inferencias respaldados» pasa a «Sin inferencias respaldadas», y los estados vacíos se redactan con concordancia («No se sugirieron pasos»).
+- La vista de commit ya no afirma «diff completo». Los recortes (6000 caracteres por archivo de commit y 1000 por evidencia) se avisan con «Diff recortado: solo se muestra una parte de los cambios».
+- Los límites de la IA y de la transferencia figuran en el informe, junto al botón de aceptar, en el historial y en «Cómo funciona».
+- Contraste WCAG: los números de línea pasaron de 2,8–3,6:1 a 5,5–7,2:1. El separador de la cabecera pasó a 6:1. El texto secundario (`--muted`) ya superaba 7,7:1.
+
+## Despliegue en producción (4 de diciembre de 2026, autorizado)
+
+**Verificación previa.** Una sola cuenta en Wrangler (OAuth). La base `devrelay-ai-db` (`0f9dde3c…`) coincide con `wrangler.jsonc` y es distinta de `reclamoclaro-db`, que no se tocó. Solo estaba pendiente `0002_resources.sql`, que es aditiva (una tabla y tres índices). El paquete ocupa 149 KiB en gzip, por debajo del límite de 3 MiB del plan gratuito. Solo usa los bindings D1 y AI, sin funciones exclusivas de pago y sin secretos. Los 2 valores de `.dev.vars` no aparecen en el paquete ni en `dist`. Wrangler no expone el plan contratado con estos permisos, así que el plan gratuito se da por confirmado según la verificación de G2, sin volver a comprobarlo hoy.
+
+**Recuperación preparada.** Para el Worker: `wrangler rollback 553be762-a4e3-4908-97a0-7a971524173b` (G2). Para la base, el marcador de Time Travel previo a la migración: `wrangler d1 time-travel restore devrelay-ai-db --bookmark=00000006-00000000-00005137-06c00d71fbea62476ba5cb7c6c679562`. Ninguno de los dos fue necesario.
+
+**Ejecutado.** Se aplicó la migración 0002 en remoto (✅, sin pendientes). Se publicaron dos despliegues: `060c2eb7-e66f-4f39-98f3-0dbe3fd83b09` y la versión definitiva **`6b59de05-f330-488f-9f9f-58352d9aef85`**, que incluye la corrección del validador.
+
+| Verificación en https://devrelay-ai.jnsoluciones.workers.dev | Resultado |
+| --- | --- |
+| Cabeceras de documento | CSP, `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` |
+| Cabeceras y cookie de la API | CSP `default-src 'none'`, `nosniff`, `private, no-store`. Cookie `HttpOnly; Secure; SameSite=Lax` |
+| Assets servidos | `index.html`, JS y CSS coinciden byte a byte con el build |
+| Control de acceso | Commit sin sesión: 401. POST sin origen: 403. Límite de sesiones por cliente y hora: 429 |
+| Playwright en Edge contra producción | Navegación, radar lado a lado con señal de línea compartida, visor de commit, corrección, reenvío, aceptación, persistencia tras recargar, sesión móvil aislada y sin desbordamiento horizontal: aprobado (2/2) |
+| Generación real con Workers AI | Ver el apartado siguiente |
+
+**Generación real.** Las tres ramas tenían ya un resultado real guardado, así que ningún flujo invocaba el modelo. Con autorización del responsable se añadió a la rama `guide` del repo demo el commit sintético `09bb4c2`, de «Eva (demo)», que solo modifica `README.md`. El primer intento desde la interfaz devolvió **502 explícito** tras dos salidas rechazadas: los pasos nombraban `batch.json` y `retry.json`, presentes en el propio fragmento. Se reprodujo el caso en una prueba, se corrigió el validador y se subió `policyVersion` a `validation-5`. El segundo intento **generó en vivo en 5047 ms** (`fromCache:false`), con un hecho citado en E001.
+
+**Consumo de IA:** 3 llamadas reales en el día (contador global), de las 18 permitidas. No se hicieron pruebas de carga.
+
