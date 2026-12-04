@@ -1,0 +1,137 @@
+{
+  "repository": "Jhosep20-code/devrelay-demo",
+  "recordedAt": "2026-12-04T19:04:34.388Z",
+  "source": "GET /repos/Jhosep20-code/devrelay-demo/commits/:sha (anónimo, solo lectura)",
+  "commits": {
+    "1a39c34942d57fe385daed036e8a261db2c96ebf": {
+      "sha": "1a39c34942d57fe385daed036e8a261db2c96ebf",
+      "title": "Amplía el lote a cinco",
+      "message": "Amplía el lote a cinco",
+      "author": "Ana (demo)",
+      "date": "2026-12-02T00:00:00Z",
+      "parents": [
+        "c025574531afb093c322701fe7fa4998ed4fa1ec"
+      ],
+      "stats": {
+        "additions": 1,
+        "deletions": 1
+      },
+      "files": [
+        {
+          "path": "limits.js",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -1 +1 @@\n-export const limit = 3;\n+export const limit = 5;",
+          "truncated": false
+        }
+      ],
+      "filesPartial": false,
+      "url": "https://github.com/Jhosep20-code/devrelay-demo/commit/1a39c34942d57fe385daed036e8a261db2c96ebf"
+    },
+    "d010b43a1cce41c2b17c293d6e2710599ea659aa": {
+      "sha": "d010b43a1cce41c2b17c293d6e2710599ea659aa",
+      "title": "Documenta el tamaño de lote en configuración",
+      "message": "Documenta el tamaño de lote en configuración",
+      "author": "Ana (demo)",
+      "date": "2026-12-03T00:00:00Z",
+      "parents": [
+        "1a39c34942d57fe385daed036e8a261db2c96ebf"
+      ],
+      "stats": {
+        "additions": 1,
+        "deletions": 0
+      },
+      "files": [
+        {
+          "path": "batch.json",
+          "status": "added",
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1 @@\n+{\"size\":5}",
+          "truncated": false
+        }
+      ],
+      "filesPartial": false,
+      "url": "https://github.com/Jhosep20-code/devrelay-demo/commit/d010b43a1cce41c2b17c293d6e2710599ea659aa"
+    },
+    "4df2d9b31fae4e53004b7d096eb215d800d415bc": {
+      "sha": "4df2d9b31fae4e53004b7d096eb215d800d415bc",
+      "title": "Reduce el lote a dos",
+      "message": "Reduce el lote a dos",
+      "author": "Luis (demo)",
+      "date": "2026-12-02T00:00:00Z",
+      "parents": [
+        "c025574531afb093c322701fe7fa4998ed4fa1ec"
+      ],
+      "stats": {
+        "additions": 1,
+        "deletions": 1
+      },
+      "files": [
+        {
+          "path": "limits.js",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -1 +1 @@\n-export const limit = 3;\n+export const limit = 2;",
+          "truncated": false
+        }
+      ],
+      "filesPartial": false,
+      "url": "https://github.com/Jhosep20-code/devrelay-demo/commit/4df2d9b31fae4e53004b7d096eb215d800d415bc"
+    },
+    "62fca4cb306586365dac07811bc61f18565e804e": {
+      "sha": "62fca4cb306586365dac07811bc61f18565e804e",
+      "title": "Añade el límite de reintentos en configuración",
+      "message": "Añade el límite de reintentos en configuración",
+      "author": "Luis (demo)",
+      "date": "2026-12-03T00:00:00Z",
+      "parents": [
+        "4df2d9b31fae4e53004b7d096eb215d800d415bc"
+      ],
+      "stats": {
+        "additions": 1,
+        "deletions": 0
+      },
+      "files": [
+        {
+          "path": "retry.json",
+          "status": "added",
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1 @@\n+{\"limit\":2}",
+          "truncated": false
+        }
+      ],
+      "filesPartial": false,
+      "url": "https://github.com/Jhosep20-code/devrelay-demo/commit/62fca4cb306586365dac07811bc61f18565e804e"
+    },
+    "77f4868d8ce6d95de5d49a5ac114bd5fe0ea6058": {
+      "sha": "77f4868d8ce6d95de5d49a5ac114bd5fe0ea6058",
+      "title": "Inicia la guía",
+      "message": "Inicia la guía",
+      "author": "Eva (demo)",
+      "date": "2026-12-02T00:00:00Z",
+      "parents": [
+        "c025574531afb093c322701fe7fa4998ed4fa1ec"
+      ],
+      "stats": {
+        "additions": 1,
+        "deletions": 0
+      },
+      "files": [
+        {
+          "path": "README.md",
+          "status": "added",
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1 @@\n+# Guía del lote",
+          "truncated": false
+        }
+      ],
+      "filesPartial": false,
+      "url": "https://github.com/Jhosep20-code/devrelay-demo/commit/77f4868d8ce6d95de5d49a5ac114bd5fe0ea6058"
+    }
+  }
+}

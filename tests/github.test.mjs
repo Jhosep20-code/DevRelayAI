@@ -50,3 +50,15 @@ test('dos repos demo tienen SHA idénticos, tres autores y los solapamientos pre
     assert.deepEqual(git(first, 'diff', '--name-only', 'main...' + branch).split(/\r?\n/), paths);
   }
 });
+test('vista de commit aplica política de archivos y redacción',async()=>{
+  const {commitView}=await import('../src/worker/github.mjs');
+  const view=commitView({sha:b,commit:{message:'Fix token=abc123\n\ncuerpo',author:{name:'Ana (demo)',date:'2026-12-01T00:00:00Z'}},
+    parents:[{sha:a}],stats:{additions:2,deletions:1},files:[file('.env.local','+KEY=1'),file('logo.png',null),file('app.js','+const key = "ghp_abcdefghijklmnop";')]},repo);
+  assert.doesNotMatch(view.message,/abc123/);
+  assert.equal(view.files[0].hidden,'Excluido por la política de seguridad');
+  assert.equal(view.files[0].patch,undefined);
+  assert.equal(view.files[1].hidden,'Sin diff textual disponible');
+  assert.doesNotMatch(view.files[2].patch,/ghp_/);
+  assert.deepEqual(view.parents,[a]);
+  assert.throws(()=>commitView({sha:'x'},repo),/SHA/);
+});
