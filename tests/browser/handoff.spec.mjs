@@ -79,7 +79,7 @@ test('revisar un relevo multiarchivo, reenviarlo y aceptar en una sesión aislad
   await expect(page.getByText(/Responsable Luis/)).toBeVisible();
   await page.getByRole('link',{name:'Historial',exact:true}).click();
   await page.locator('summary').filter({hasText:'Aceptado'}).click();
-  await expect(page.getByText('Responsabilidad transferida a Luis.')).toBeVisible();
+  await expect(page.getByText(/Responsabilidad transferida a Luis en esta sesión/)).toBeVisible();
   const other = await browser.newContext({baseURL, viewport:{width:390,height:844}});
   try {
     const mobile = await other.newPage();

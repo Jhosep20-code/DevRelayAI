@@ -67,8 +67,8 @@ export function nextStep(data:Data):Step {
 }
 const how:{icon:IconName;title:string;text:string}[]=[
   {icon:'repo',title:'Lee GitHub',text:'Ramas, commits y diffs reales del repositorio demo, fijados por SHA.'},
-  {icon:'spark',title:'Resume con evidencias',text:'La IA separa hechos, inferencias y lagunas. Cada afirmación cita un fragmento validado.'},
-  {icon:'check',title:'Transfiere con control',text:'El receptor acepta o pide corrección. El responsable solo cambia al aceptar.'}
+  {icon:'spark',title:'Resume con evidencias',text:'La IA separa hechos, inferencias y lagunas. El servidor valida citas, cifras y archivos, pero el sentido lo revisa una persona.'},
+  {icon:'check',title:'Transfiere con control',text:'El receptor acepta o pide corrección. El responsable cambia en DevRelay solo al aceptar. GitHub no se modifica.'}
 ];
 export function Overview({data,branch}:{data:Data;branch:Branch}) {
   const step=nextStep(data);
@@ -80,7 +80,7 @@ export function Overview({data,branch}:{data:Data;branch:Branch}) {
   return <>
     <section className="hero" aria-labelledby="hero-title"><div className="hero-copy"><span className="eyebrow"><Icon name="spark"/>Relevos de rama con IA verificable</span>
       <h2 id="hero-title">Entrega una rama sin perder el contexto</h2>
-      <p>DevRelay AI lee los commits y diffs de una rama y redacta el relevo para quien la continúa. Cada afirmación enlaza al fragmento de código que la respalda, y el Collision Radar avisa cuando dos ramas tocan el mismo archivo.</p>
+      <p>DevRelay AI lee los commits y diffs de una rama y redacta el relevo para quien la continúa. Cada afirmación cita el fragmento de código en que se basa, y el Collision Radar avisa cuando dos ramas tocan el mismo archivo.</p>
       <div className="next-step" role="note"><span className="next-label"><Avatar person={data.actor}/>Siguiente paso · {data.actor}</span>
         <strong>{step.title}</strong><span>{step.text}</span>
         <a className="primary" href={step.href}>{step.action} <Icon name="arrow"/></a></div></div>
