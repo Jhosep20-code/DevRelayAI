@@ -4,12 +4,13 @@ import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
 import { db, fail, day, cached, store, charge, digest, catalogVersion, handoffKey, acquire, cleanup, withTimeout } from './resources.mjs';
 import { z } from 'zod';
-import { repo, initialOwners, refs, comparison, collisions } from './demo.mjs';
+import { repo, initialOwners, refs, comparison, commit, collisions } from './demo.mjs';
 import { cloudflareRunner, generateHandoff, InvalidHandoff, model, promptVersion, validateHandoff } from './handoff.mjs';
 import batchResult from '../../docs/evidencias/demo-batch.json' with { type: 'json' };
 import retryResult from '../../docs/evidencias/demo-retry.json' with { type: 'json' };
 import guideResult from '../../docs/evidencias/demo-guide.json' with { type: 'json' };
 import initialView from '../../docs/evidencias/github-demo.json' with { type: 'json' };
+import recordedCommits from '../../docs/evidencias/github-commits.json' with { type: 'json' };
 
 const branches = Object.keys(initialOwners);
 const people = Object.values(initialOwners);
@@ -28,7 +29,7 @@ async function body(c, schema) {
   return result.data;
 }
 
-export function createApp(source = { refs, comparison }, verified = [], seed = null) {
+export function createApp(source = { refs, comparison, commit }, verified = [], seed = null, recorded = {}) {
   const app = new Hono();
   app.onError((err, c) => {
     if (err instanceof InvalidHandoff) {
@@ -119,6 +120,21 @@ export function createApp(source = { refs, comparison }, verified = [], seed = n
     }));
     return c.json({ repo, actor, people, checkedAt,fallback, branches: snapshots.map(s => ({ ...s, owner: owners.find(o => o.branch === s.branch).owner })),
       collisions: collisions(snapshots), handoffs });
+  });
+  app.get('/api/demo/commits/:sha', async c => {
+    const ref = c.req.param('sha');
+    if (!/^[0-9a-f]{40}$/.test(ref)) fail(400, 'SHA inválido.');
+    const { snapshots } = await overview(c);
+    const owner = snapshots.find(s => s.commits.some(x => x.url.endsWith('/commit/' + ref)));
+    if (!owner) fail(404, 'El commit no pertenece a las ramas comparadas de la demo.');
+    const key = catalogVersion + ':commit:' + ref;
+    let detail = await cached(c, key) ?? recorded[ref];
+    if (!detail) {
+      try { detail = await source.commit(ref, c.env.GITHUB_READ_TOKEN); }
+      catch { fail(503, 'GitHub no pudo entregar el commit. Intenta de nuevo.'); }
+      await store(c, key, detail, 30 * day);
+    }
+    return c.json({ ...detail, branch: owner.branch });
   });
   app.post('/api/profile', async c => {
     const { actor } = await body(c, z.strictObject({ actor: z.enum(people) }));
@@ -220,4 +236,4 @@ export function createApp(source = { refs, comparison }, verified = [], seed = n
   });
   return app;
 }
-export default createApp(undefined, [batchResult, retryResult, guideResult], initialView);
+export default createApp(undefined, [batchResult, retryResult, guideResult], initialView, recordedCommits.commits);

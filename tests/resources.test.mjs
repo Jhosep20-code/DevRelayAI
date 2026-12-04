@@ -127,3 +127,21 @@ test('las capturas verificadas evitan invocar al modelo',async t=>{
   assert.equal((await req('handoffs',cookie,form)).status,201);
   assert.equal((await (await req('demo',cookie)).json()).handoffs[0].fromCache,true);
 });
+test('commit consultable en la app: solo SHA de las ramas demo y caché inmutable',async t=>{
+  const {source,req,session}=await fixture(t);
+  const cookie=await session();
+  const ref=record.snapshot.commits[0].url.split('/').at(-1);
+  let calls=0;
+  source.commit=async sha=>{calls++;return {sha,title:'Demo',files:[{path:'limits.js',patch:'@@ -1 +1 @@'}]};};
+  assert.equal((await req('demo/commits/no-sha',cookie)).status,400);
+  assert.equal((await req('demo/commits/'+'f'.repeat(40),cookie)).status,404);
+  for (let i=0;i<2;i++) {
+    const r=await req('demo/commits/'+ref,cookie);
+    assert.equal(r.status,200);
+    const body=await r.json();
+    assert.equal(body.branch,'batch');
+    assert.equal(body.files[0].path,'limits.js');
+  }
+  assert.equal(calls,1);
+  assert.equal((await req('demo/commits/'+ref,null)).status,401);
+});

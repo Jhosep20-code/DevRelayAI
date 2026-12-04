@@ -33,3 +33,21 @@ export function catalog(files, base, head, repo) {
   }
   return { evidence, omittedPaths, omitted: omittedPaths.length, shortened, githubFileLimit: files.length >= 300 };
 }
+
+// Vista de un commit para consultarlo dentro de la aplicación. Aplica los mismos filtros y redacción que el catálogo.
+export function commitView(raw, repo) {
+  if (!sha.test(raw?.sha ?? '')) throw Error('SHA inválido');
+  const message = redact(raw.commit?.message ?? '').slice(0, 2000);
+  const files = (raw.files ?? []).slice(0, 30).map(file => {
+    const base = { path: redact(file.filename), status: file.status, additions: file.additions ?? 0, deletions: file.deletions ?? 0 };
+    if (excluded.test(file.filename) || excluded.test(file.previous_filename ?? '')) return { ...base, hidden: 'Excluido por la política de seguridad' };
+    if (!textFile.test(file.filename) || !file.patch) return { ...base, hidden: 'Sin diff textual disponible' };
+    const patch = redact(file.patch);
+    return { ...base, patch: patch.slice(0, 6000), truncated: patch.length > 6000 };
+  });
+  return { sha: raw.sha, title: message.split('\n')[0].slice(0, 140), message,
+    author: redact(raw.commit?.author?.name ?? 'Desconocido').slice(0, 60), date: raw.commit?.author?.date ?? null,
+    parents: (raw.parents ?? []).map(p => p.sha).filter(s => sha.test(s)),
+    stats: { additions: raw.stats?.additions ?? 0, deletions: raw.stats?.deletions ?? 0 },
+    files, filesPartial: (raw.files ?? []).length > 30, url: 'https://github.com/' + repo + '/commit/' + raw.sha };
+}

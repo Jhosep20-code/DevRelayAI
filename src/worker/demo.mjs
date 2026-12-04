@@ -1,4 +1,4 @@
-import { catalog, redact } from './github.mjs';
+import { catalog, commitView, redact } from './github.mjs';
 
 export const repo = 'Jhosep20-code/devrelay-demo';
 export const initialOwners = { batch: 'Ana', retry: 'Luis', guide: 'Eva' };
@@ -33,6 +33,10 @@ export async function comparison(branch, tips, token) {
       title: redact(c.commit.message.split('\n')[0]).slice(0, 140), url: root + '/commit/' + c.sha
     })), commitsPartial: diff.total_commits > diff.commits.length,
     ...catalog(diff.files, mergeBase, head, repo) };
+}
+export async function commit(ref, token) {
+  if (!sha.test(ref)) throw Error('SHA inválido');
+  return commitView(await read('/commits/' + ref, true, token), repo);
 }
 export function collisions(branches) {
   const hits = [];
