@@ -22,6 +22,8 @@ Abre la URL local que muestra Wrangler. El comando compila React y Tailwind y ap
 3. Cambia al perfil de Luis. Solicita una corrección con motivo, vuelve a Ana, añade una nota y reenvía. El historial conserva la versión anterior.
 4. Como Luis, acepta. La rama cambia de responsable dentro de tu sesión. Una ventana privada empieza con los responsables iniciales. La aceptación vuelve a leer los SHA en GitHub y bloquea versiones obsoletas.
 
+La portada indica a cada perfil su siguiente paso. Commits, archivos y diffs se consultan dentro de la aplicación, con números de línea: `GET /api/demo/commits/:sha` solo admite SHA de las ramas comparadas, aplica la misma política de exclusión y redacción que el catálogo y guarda el resultado 30 días por SHA. Una [captura fechada de los commits](docs/evidencias/github-commits.json) cubre el arranque sin GitHub. El radar muestra los dos cambios del archivo compartido lado a lado y señala las líneas de main que ambas ramas modifican. Es una señal determinista, no un conflicto confirmado por Git.
+
 ## Arquitectura y límites
 
 React consume la API Hono del mismo Worker. D1 guarda las sesiones, los responsables, las versiones de relevo, las decisiones, la caché y las cuotas. La aceptación condiciona la transición al destinatario, al estado y al responsable vigente. Un trigger actualiza al responsable en la misma transacción.
