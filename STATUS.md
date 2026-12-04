@@ -17,3 +17,6 @@
 - A: typecheck, build y 15 pruebas Node. Cuatro sesiones con un modelo simulado produjeron una sola inferencia; el fallo de GitHub conservó historial y radar.
 - G3-B local: validación de citas, instrucciones y secretos; error 502 explícito, cobertura persistida y cabeceras para API y assets. Pruebas sobre el Worker real con D1 local, aceptación simultánea y sesión caducada.
 - B: typecheck, build y 20/20 pruebas Node. Playwright en Edge: flujo de revisión completo y cabeceras aprobados; prueba optativa de IA en vivo omitida.
+- 2026-12-04 · G3 técnico cerrado en local. [Seguimiento de los 17 hallazgos](docs/CIERRE_G3.md). C añade recuperación ante respuestas no JSON, modelo, latencia y enlaces al archivo en el diff. Se comprobaron los 22 enlaces locales del seguimiento y ambos HEAD del protocolo.
+- C: typecheck, build y 20/20 pruebas Node. Dos pruebas de navegador aprobadas con capturas locales, una de IA en vivo omitida. Producción continúa en G2; la migración 0002 y el despliegue de G3 requieren autorización.
+- P0-2 pendiente: publicación del repositorio principal, CI remota, video y validación con participantes. Sin resultados de entrevistas comunicados.

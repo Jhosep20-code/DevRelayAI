@@ -9,7 +9,7 @@ type Branch = { branch:string; owner:string; head:string; url:string; active:boo
 type Claim = {texto:string;ids:string[]};
 type Coverage = {omitted:number;omittedPaths:string[];shortened:number;githubFileLimit:boolean;commitsPartial:boolean};
 type Relay = { id:string; branch:string; sender:string; recipient:string; state:string; note:string; reason:string;
-  stale:boolean; invalid?:boolean; coverage?:Coverage; fromCache:boolean; generatedAt:string; created:string; head:string; evidence:Evidence[];
+  stale:boolean; invalid?:boolean; coverage?:Coverage; model?:string; latencyMs?:number; fromCache:boolean; generatedAt:string; created:string; head:string; evidence:Evidence[];
   handoff:{hechos:Claim[];inferencias:Claim[];desconocidos:string[];pasosSugeridos:string[]} };
 type Data = { actor:string; repo:string; people:string[]; branches:Branch[]; handoffs:Relay[]; checkedAt:number; fallback:boolean;
   collisions:{path:string; branches:string[]; urls:string[]}[] };
@@ -17,8 +17,9 @@ const labels:Record<string,string>={PENDING:'Pendiente',ACCEPTED:'Aceptado',CORR
 async function request(path:string, values?:unknown) {
   const response = await fetch('/api/' + path, values === undefined ? {} :
     {method:'POST',headers:{'Content-Type':'application/json'}, body:JSON.stringify(values)});
-  const result = await response.json();
-  if (!response.ok) throw Error(result.error || 'Error de conexión');
+  const result = await response.json().catch(()=>null);
+  if (!result || typeof result !== 'object') throw Error('El servidor no pudo devolver los datos de la demo. Intenta actualizar.');
+  if (!response.ok) throw Error(result.error || 'El servidor no pudo completar la solicitud.');
   return result;
 }
 function Report({r}:{r:Relay}) {
@@ -27,6 +28,7 @@ function Report({r}:{r:Relay}) {
     return items.length ? <ul>{items.map((item,i)=><li key={i}>{item.texto} {item.ids.map(id=><a className="cite" key={id} href={'#'+r.id+id}>{id}</a>)}</li>)}</ul> : <p>Sin inferencias respaldadas.</p>;
   }
   return <div className="report"><small>{r.fromCache?'IA · Caché':'IA · Generado en vivo'} · {new Date(r.generatedAt).toLocaleString('es')} · {r.head.slice(0,7)}</small>
+    {(r.model||typeof r.latencyMs==='number')&&<p><small>{r.model}{typeof r.latencyMs==='number'&&' · Generación original: '+(r.latencyMs/1000).toLocaleString('es')+' s'}</small></p>}
     {r.invalid&&<p role="alert">La validación actual rechazó el texto de este relevo. Solicita una corrección.</p>}
     <h4>Hechos</h4><small>Contrasta cada afirmación con el fragmento citado.</small>{claims(hechos)}<h4>Inferencias</h4>{claims(inferencias)}
     <h4>Contexto desconocido</h4>{desconocidos.length?<ul>{desconocidos.map((t,i)=><li key={i}>{t}</li>)}</ul>:<p>Ninguno indicado.</p>}
@@ -60,7 +62,7 @@ function App() {
   const summary=(r:Relay)=> <>{r.sender} → {r.recipient} · {labels[r.state]}</>;
   return <><header><div className="brand"><span aria-hidden="true">↱</span> DevRelay <b>AI</b></div><div className="profile">Demo sin login {data&&<label>Perfil ficticio <select disabled={busy} value={data.actor} onChange={e=>action(()=>request('profile',{actor:e.target.value}))}>{data.people.map(p=><option key={p}>{p}</option>)}</select></label>}</div></header>
     <main>{error&&<p role="alert">{error} <button disabled={busy} onClick={()=>action(async()=>{})}>Actualizar</button></p>}
-    {!data||!b?<p aria-live="polite">Consultando el repositorio…</p>:<>
+    {!data||!b?(error?null:<p aria-live="polite">Consultando el repositorio…</p>):<>
     <div className="intro"><p className="eyebrow">Repositorio de demostración</p><h1>Relevos de rama</h1><a href={'https://github.com/'+data.repo}>{data.repo} ↗</a>
       <p role="status">{data.fallback?'GitHub temporalmente indisponible. Última copia completa':'Ramas verificadas'} · {new Date(data.checkedAt).toLocaleString('es')}</p></div>
     <div className="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]"><aside><h2>Ramas</h2><nav>{data.branches.map(item=><button aria-pressed={selected===item.branch} key={item.branch} onClick={()=>{select(item.branch);setTarget('');setNote('');setReason('');setError('');}}><strong>{item.branch}</strong><small>{item.owner}</small></button>)}</nav>

@@ -16,7 +16,7 @@ En G1, DevRelay produjo un hecho contrastable con un diff fijado por SHA. Queda 
 
 ## Entrevistas breves
 
-Muestra prevista de tres a cinco desarrolladores. Al preparar este documento hay cero invitaciones enviadas y cero respuestas. Texto para el primer contacto:
+Muestra prevista de tres a cinco desarrolladores. El responsable del proyecto gestiona las entrevistas por WhatsApp. Al 4 de diciembre no hay respuestas ni mediciones comunicadas en este repositorio. Guía para el primer contacto:
 
 > Estoy probando una herramienta para retomar una rama que dejó otra persona. ¿Podrías contarme un caso reciente sin incluir nombres ni información privada? Si autorizas resumir tu respuesta de forma anónima para la demo, indícalo al final.
 >
@@ -26,14 +26,14 @@ Muestra prevista de tres a cinco desarrolladores. Al preparar este documento hay
 
 ## Prueba de comprensión
 
-Se fijaron dos cambios de una línea en la demo local, ambos desde `c025574531afb093c322701fe7fa4998ed4fa1ec`. La clave para quien evalúa se comprobó con `git diff main...batch` y `git diff main...retry`.
+Los dos casos publicados parten de `c025574531afb093c322701fe7fa4998ed4fa1ec`. Cada rama modifica dos archivos. La clave de corrección procede de las comparaciones de GitHub conservadas en las [evidencias de batch](evidencias/demo-batch.json) y [retry](evidencias/demo-retry.json).
 
 | Caso | HEAD | Respuesta esperada | Evidencia sobre pendientes |
 | --- | --- | --- | --- |
-| batch | `1a39c34942d57fe385daed036e8a261db2c96ebf` | En la línea 1 de limits.js, limit pasa de 3 a 5. | El diff deja los pendientes indeterminados. |
-| retry | `4df2d9b31fae4e53004b7d096eb215d800d415bc` | En la línea 1 de limits.js, limit pasa de 3 a 2. | El diff deja los pendientes indeterminados. |
+| batch | `d010b43a1cce41c2b17c293d6e2710599ea659aa` | En limits.js, limit pasa de 3 a 5. Se añade batch.json con size igual a 5. | El diff deja los pendientes indeterminados. |
+| retry | `62fca4cb306586365dac07811bc61f18565e804e` | En limits.js, limit pasa de 3 a 2. Se añade retry.json con limit igual a 2. | El diff deja los pendientes indeterminados. |
 
-Después de publicar la demo, cada participante resolverá un caso con GitHub y otro con GitHub y el relevo. Alternar el caso y el orden entre participantes para reducir el efecto de aprendizaje.
+Cada participante resolverá un caso con GitHub y otro con GitHub y el relevo. Alternar el caso y el orden entre participantes para reducir el efecto de aprendizaje.
 
 1. Identificar el archivo y describir con precisión el cambio.
 2. Distinguir qué sigue pendiente de lo que la evidencia permite afirmar sobre ello.
