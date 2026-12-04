@@ -54,7 +54,7 @@ export function Diff({path,patch,id,status,truncated,source}:{path:string;patch:
       <span className="counts" title={adds+' líneas añadidas, '+dels+' eliminadas'}><b className="plus">+{adds}</b><b className="minus">−{dels}</b></span>
       {id&&<span className="evidence-id">{id}</span>}</div>
     <pre aria-label={'Diff de '+path} tabIndex={0}>{rows.map((r,i)=><span key={i} className={'line '+r.kind}><span className="gutter" data-old={r.old??''} data-now={r.now??''} aria-hidden="true"/>{r.text||' '}</span>)}</pre>
-    {(truncated||source)&&<div className="diff-foot">{truncated&&<span><Icon name="alert"/>Fragmento recortado por el límite de contexto.</span>}
+    {(truncated||source)&&<div className="diff-foot">{truncated&&<span><Icon name="alert"/>Diff recortado: solo se muestra una parte de los cambios.</span>}
       {source&&<a className="source" href={source} target="_blank" rel="noreferrer">Ver también en GitHub <Icon name="external"/></a>}</div>}
   </div>;
 }
@@ -75,10 +75,10 @@ export function Report({r}:{r:Relay}) {
     <div className="metadata"><span className="pill teal">{r.fromCache?'IA · Caché':'IA · Generado en vivo'}</span><time>{new Date(r.generatedAt).toLocaleString('es')}</time><code>{r.head.slice(0,7)}</code></div>
     {(r.model||r.latencyMs!==undefined)&&<p className="model">{r.model} {r.latencyMs!==undefined&&'· Generación original: '+(r.latencyMs/1000).toLocaleString('es')+' s'}</p>}
     {r.invalid&&<p role="alert">La validación rechazó este relevo. Solicita una corrección.</p>}
-    <p className="trust"><Icon name="check"/>Cada hecho e inferencia cita un fragmento real del diff. El servidor rechaza citas inexistentes y cifras o archivos ausentes de ellas. Pulsa una cita para comprobarla.</p>
+    <p className="trust"><Icon name="check"/>Cada hecho e inferencia cita un fragmento del diff. El servidor comprueba que la cita exista y que sus cifras, archivos y literales aparezcan en ella, pero no verifica el significado. Pulsa cada cita y revisa el fragmento antes de aceptar.</p>
     <div className="report-grid">{(['hechos','inferencias'] as const).map((key)=><section key={key}><h3>{key==='hechos'?'Hechos':'Inferencias'}</h3>
-      {r.handoff[key].length?<ul>{r.handoff[key].map((item,i)=><li key={i}>{item.texto} {item.ids.map(id=><button className="citation" aria-controls={viewerId} key={id} onClick={()=>inspect(id)}>{id}</button>)}</li>)}</ul>:<p>Sin {key} respaldados.</p>}</section>)}
-      {(['desconocidos','pasosSugeridos'] as const).map(key=><section key={key}><h3>{key==='desconocidos'?'Contexto desconocido':'Pasos sugeridos'}</h3>{r.handoff[key].length?<ul>{r.handoff[key].map((t,i)=><li key={i}>{t}</li>)}</ul>:<p>Ninguno indicado.</p>}</section>)}</div>
+      {r.handoff[key].length?<ul>{r.handoff[key].map((item,i)=><li key={i}>{item.texto} {item.ids.map(id=><button className="citation" aria-controls={viewerId} key={id} onClick={()=>inspect(id)}>{id}</button>)}</li>)}</ul>:<p>{key==='hechos'?'Sin hechos respaldados.':'Sin inferencias respaldadas.'}</p>}</section>)}
+      {(['desconocidos','pasosSugeridos'] as const).map(key=><section key={key}><h3>{key==='desconocidos'?'Contexto desconocido':'Pasos sugeridos'}</h3>{r.handoff[key].length?<ul>{r.handoff[key].map((t,i)=><li key={i}>{t}</li>)}</ul>:<p>{key==='desconocidos'?'No se señaló contexto desconocido.':'No se sugirieron pasos.'}</p>}</section>)}</div>
     {r.note&&<p className="notice">Nota de {r.sender} · {r.note}</p>}
     {r.reason&&<p className="notice warn">Motivo de corrección · {r.reason}</p>}
     <h3 id={viewerId} ref={viewer} tabIndex={-1}>Evidencias del relevo</h3><CoverageNote value={r.coverage}/>

@@ -11,7 +11,7 @@ const pages:Record<View,{label:string;icon:IconName}> = {
 };
 const intro:Record<View,string>={inicio:'Qué cambió en cada rama, quién la tiene a su cargo y qué falta por transferir.',ramas:'Commits, archivos y diffs de cada rama frente a main, consultables aquí mismo.',
   handoff:'Prepara y revisa el contexto antes de transferir una rama.',radar:'Archivos modificados por más de una rama activa, con ambos cambios lado a lado.',
-  historial:'Transferencias y revisiones de tu sesión de demo.',commit:'Mensaje, autor y diff completo del commit, sin salir de DevRelay.'};
+  historial:'Transferencias y revisiones de tu sesión de demo.',commit:'Mensaje, autor y diffs del commit sin salir de DevRelay. Los diffs extensos pueden aparecer recortados.'};
 const short=(sha:string)=>sha.slice(0,7);
 const body=(message:string)=>message.slice(message.indexOf('\n')+1 || message.length).trim();
 function Copy({text,label}:{text:string;label:string}) {
@@ -95,6 +95,7 @@ function Handoff({b,data,busy,act}:{b:Branch;data:Data;busy:boolean;act:Act}) {
       {latest.stale&&<p className="notice warn">Versión obsoleta. El responsable debe regenerar el relevo.</p>}<Report key={latest.id} r={latest}/>
       {pending&&(data.actor===latest.recipient?<form className="review" onSubmit={e=>{e.preventDefault();act(async()=>{await request('handoffs/'+latest.id+'/correction',{reason});setReason('');});}}>
         <button type="button" className="primary" disabled={busy||latest.stale||latest.invalid} onClick={()=>act(()=>request('handoffs/'+latest.id+'/accept',{}))}><Icon name="check"/>Aceptar responsabilidad</button>
+        <p className="hint">Al aceptar, {latest.recipient} pasa a ser responsable de la rama dentro de DevRelay. No se modifican permisos, ramas ni datos en GitHub.</p>
         <label>Motivo de corrección<textarea maxLength={500} value={reason} onChange={e=>setReason(e.target.value)}/></label>
         <button disabled={busy||!reason.trim()}>Solicitar corrección</button></form>:<p className="notice switch">{latest.recipient} debe revisar este relevo y aceptarlo o pedir una corrección. <SwitchTo person={latest.recipient} busy={busy} act={act}/></p>)}
     </section>}</>;
@@ -104,7 +105,7 @@ function History({items}:{items:Relay[]}) {
     {items.length===0?<p className="empty">Todavía no hay relevos en esta sesión. Al enviar el primero aparecerá aquí con su estado.</p>:
     items.map(r=><details className="event" key={r.id}><summary><Icon name="branch"/><code>{r.branch}</code><strong>{r.sender} → {r.recipient}</strong><State state={r.state}/><Icon name="down"/></summary>
       <p>Enviado el {new Date(r.created).toLocaleString('es')}{r.resolved&&' · Resuelto el '+new Date(r.resolved).toLocaleString('es')}</p>
-      {r.state==='ACCEPTED'&&<p>Responsabilidad transferida a {r.recipient}.</p>}
+      {r.state==='ACCEPTED'&&<p>Responsabilidad transferida a {r.recipient} en esta sesión de demo. No cambia permisos ni datos en GitHub.</p>}
       {r.state==='CORRECTION_REQUESTED'&&<p>{r.sender} conservó la responsabilidad al solicitarse la corrección.</p>}
       {r.stale&&<p className="notice warn">Este snapshot es anterior a la versión consultada.</p>}<Report r={r}/></details>)}</section>;
 }
