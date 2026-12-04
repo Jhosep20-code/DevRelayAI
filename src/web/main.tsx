@@ -7,8 +7,9 @@ type Branch = { branch:string; owner:string; head:string; url:string; active:boo
   evidence:Evidence[]; omitted:number; shortened:number; githubFileLimit:boolean; commitsPartial:boolean;
   commits:{title:string;url:string}[] };
 type Claim = {texto:string;ids:string[]};
+type Coverage = {omitted:number;omittedPaths:string[];shortened:number;githubFileLimit:boolean;commitsPartial:boolean};
 type Relay = { id:string; branch:string; sender:string; recipient:string; state:string; note:string; reason:string;
-  stale:boolean; fromCache:boolean; generatedAt:string; created:string; head:string; evidence:Evidence[];
+  stale:boolean; invalid?:boolean; coverage?:Coverage; fromCache:boolean; generatedAt:string; created:string; head:string; evidence:Evidence[];
   handoff:{hechos:Claim[];inferencias:Claim[];desconocidos:string[];pasosSugeridos:string[]} };
 type Data = { actor:string; repo:string; people:string[]; branches:Branch[]; handoffs:Relay[]; checkedAt:number; fallback:boolean;
   collisions:{path:string; branches:string[]; urls:string[]}[] };
@@ -26,12 +27,18 @@ function Report({r}:{r:Relay}) {
     return items.length ? <ul>{items.map((item,i)=><li key={i}>{item.texto} {item.ids.map(id=><a className="cite" key={id} href={'#'+r.id+id}>{id}</a>)}</li>)}</ul> : <p>Sin inferencias respaldadas.</p>;
   }
   return <div className="report"><small>{r.fromCache?'IA · Caché':'IA · Generado en vivo'} · {new Date(r.generatedAt).toLocaleString('es')} · {r.head.slice(0,7)}</small>
-    <h4>Hechos</h4>{claims(hechos)}<h4>Inferencias</h4>{claims(inferencias)}
+    {r.invalid&&<p role="alert">La validación actual rechazó el texto de este relevo. Solicita una corrección.</p>}
+    <h4>Hechos</h4><small>Contrasta cada afirmación con el fragmento citado.</small>{claims(hechos)}<h4>Inferencias</h4>{claims(inferencias)}
     <h4>Contexto desconocido</h4>{desconocidos.length?<ul>{desconocidos.map((t,i)=><li key={i}>{t}</li>)}</ul>:<p>Ninguno indicado.</p>}
     <h4>Próximos pasos sugeridos</h4>{pasosSugeridos.length?<ul>{pasosSugeridos.map((t,i)=><li key={i}>{t}</li>)}</ul>:<p>Ninguno indicado.</p>}
     {r.note && <p><b>Nota de {r.sender}</b> · {r.note}</p>}
     {r.reason && <p><b>Motivo de corrección</b> · {r.reason}</p>}
-    <h4>Evidencias del relevo</h4>{r.evidence.map(e=><div key={e.id} id={r.id+e.id}><a href={e.url} target="_blank" rel="noreferrer">{e.id} · {e.path} ↗</a><pre>{e.excerpt}</pre></div>)}
+    <h4>Evidencias del relevo</h4>
+    {!r.coverage?<p>Cobertura sin registrar en esta versión histórica.</p>:
+      !!(r.coverage.omitted||r.coverage.shortened||r.coverage.githubFileLimit||r.coverage.commitsPartial)&&
+      <p>Cobertura parcial · {r.coverage.omitted} archivos omitidos · {r.coverage.shortened} fragmentos recortados.
+        {' '+r.coverage.omittedPaths.join(', ')} {r.coverage.githubFileLimit&&'GitHub limitó la lista de archivos.'} {r.coverage.commitsPartial&&'Lista de commits incompleta.'}</p>}
+    {r.evidence.map(e=><div key={e.id} id={r.id+e.id}><a href={e.url} target="_blank" rel="noreferrer">{e.id} · {e.path} ↗</a><pre>{e.excerpt}</pre></div>)}
   </div>;
 }
 function App() {
@@ -69,7 +76,7 @@ function App() {
         <button className="primary" disabled={busy}>{busy?'Procesando…':revision?'Reenviar relevo':'Generar relevo con IA'}</button></form>:<p>Selecciona el perfil de {b.owner} para preparar el relevo.</p>}</section>}
     {latest&&<section className="panel"><div className="eyebrow">Último relevo</div><h2>{summary(latest)}</h2>{latest.stale&&<p role="status">Versión obsoleta. El responsable debe regenerar el relevo.</p>}<Report r={latest}/>
       {pending&&<div>{data.actor===latest.recipient?<form onSubmit={e=>{e.preventDefault();action(async()=>{await request('handoffs/'+latest.id+'/correction',{reason});setReason('');});}}>
-        <button type="button" className="primary" disabled={busy||latest.stale} onClick={()=>action(()=>request('handoffs/'+latest.id+'/accept',{}))}>Aceptar responsabilidad</button>
+        <button type="button" className="primary" disabled={busy||latest.stale||latest.invalid} onClick={()=>action(()=>request('handoffs/'+latest.id+'/accept',{}))}>Aceptar responsabilidad</button>
         <label>Motivo de corrección<textarea maxLength={500} value={reason} onChange={e=>setReason(e.target.value)} /></label><button disabled={busy||!reason.trim()}>Solicitar corrección</button>
       </form>:<p>Selecciona el perfil de {latest.recipient} para responder.</p>}</div>}</section>}
     {history.length>1&&<section className="panel"><h2>Historial de la rama</h2>{history.slice(1).map(r=><details key={r.id}><summary>{summary(r)} · {new Date(r.created).toLocaleString('es')}</summary><Report r={r}/></details>)}</section>}

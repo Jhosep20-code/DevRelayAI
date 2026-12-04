@@ -15,3 +15,5 @@
 - Credenciales: cero secretos configurados en el Worker. El paquete y los tres assets se cotejaron con el secreto local; los archivos servidos por HTTPS coincidieron byte a byte con el build.
 - G3-A local: respaldo completo fechado (incluido arranque frío), lectura estricta para generar/aceptar, TTL de 3 minutos, cuotas de sesiones/IP y exclusión concurrente por huella. Capturas de guide y ramas recuperadas del D1 local de G2.
 - A: typecheck, build y 15 pruebas Node. Cuatro sesiones con un modelo simulado produjeron una sola inferencia; el fallo de GitHub conservó historial y radar.
+- G3-B local: validación de citas, instrucciones y secretos; error 502 explícito, cobertura persistida y cabeceras para API y assets. Pruebas sobre el Worker real con D1 local, aceptación simultánea y sesión caducada.
+- B: typecheck, build y 20/20 pruebas Node. Playwright en Edge: flujo de revisión completo y cabeceras aprobados; prueba optativa de IA en vivo omitida.

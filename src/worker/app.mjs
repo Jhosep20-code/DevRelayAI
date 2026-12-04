@@ -5,7 +5,7 @@ import { HTTPException } from 'hono/http-exception';
 import { db, fail, day, cached, store, charge, digest, catalogVersion, handoffKey, acquire, cleanup, withTimeout } from './resources.mjs';
 import { z } from 'zod';
 import { repo, initialOwners, refs, comparison, collisions } from './demo.mjs';
-import { cloudflareRunner, generateHandoff, model, promptVersion, validateHandoff } from './handoff.mjs';
+import { cloudflareRunner, generateHandoff, InvalidHandoff, model, promptVersion, validateHandoff } from './handoff.mjs';
 import batchResult from '../../docs/evidencias/demo-batch.json' with { type: 'json' };
 import retryResult from '../../docs/evidencias/demo-retry.json' with { type: 'json' };
 import guideResult from '../../docs/evidencias/demo-guide.json' with { type: 'json' };
@@ -14,6 +14,14 @@ import initialView from '../../docs/evidencias/github-demo.json' with { type: 'j
 const branches = Object.keys(initialOwners);
 const people = Object.values(initialOwners);
 const changes = result => result.meta.changes;
+function readablePayload(raw) {
+  const payload = JSON.parse(raw);
+  try { validateHandoff(payload.handoff,payload.evidence); }
+  catch {
+    return {...payload, invalid:true, handoff:{hechos:[],inferencias:[],desconocidos:[],pasosSugeridos:[]}};
+  }
+  return payload;
+}
 async function body(c, schema) {
   const result = schema.safeParse(await c.req.json().catch(() => null));
   if (!result.success) fail(400, 'Revisa los datos del formulario.');
@@ -23,11 +31,17 @@ async function body(c, schema) {
 export function createApp(source = { refs, comparison }, verified = [], seed = null) {
   const app = new Hono();
   app.onError((err, c) => {
+    if (err instanceof InvalidHandoff) {
+      console.warn('Relevo descartado:',err.message);
+      return c.json({error:'La IA no produjo un relevo verificable tras dos intentos.'},502);
+    }
     const expected = err instanceof HTTPException;
     return c.json({ error: expected ? err.message : 'Servicio temporalmente no disponible. Vuelve a intentar.' }, expected ? err.status : 503);
   });
   app.use('/api/*', bodyLimit({ maxSize: 4096, onError: c => c.json({ error: 'Formulario demasiado grande.' }, 413) }));
   app.use('/api/*', async (c, next) => {
+    c.header('X-Content-Type-Options','nosniff');
+    c.header('Content-Security-Policy',"default-src 'none'; frame-ancestors 'none'");
     c.header('Cache-Control', 'private, no-store');
     const url = new URL(c.req.url);
     const client = await digest(Math.floor(Date.now()/day)+':'+(c.req.header('CF-Connecting-IP') || 'local'));
@@ -93,7 +107,7 @@ export function createApp(source = { refs, comparison }, verified = [], seed = n
     const { results: owners } = await db(c, 'SELECT branch,owner FROM owners WHERE session=?', id).all();
     const { results } = await db(c, 'SELECT * FROM handoffs WHERE session=? ORDER BY created DESC', id).all();
     const handoffs = results.map(({ session, payload, ...row }) => ({
-      ...row, ...JSON.parse(payload), stale: row.base !== tips.main || row.head !== tips[row.branch]
+      ...row, ...readablePayload(payload), stale: row.base !== tips.main || row.head !== tips[row.branch]
     }));
     return c.json({ repo, actor, people, checkedAt,fallback, branches: snapshots.map(s => ({ ...s, owner: owners.find(o => o.branch === s.branch).owner })),
       collisions: collisions(snapshots), handoffs });
@@ -122,7 +136,7 @@ export function createApp(source = { refs, comparison }, verified = [], seed = n
       const saved = verified.find(r => r.model === model && r.promptVersion === promptVersion &&
         r.snapshot.repository === repo && r.snapshot.branch === branch && r.snapshot.head === data.head &&
         r.snapshot.base === data.base && JSON.stringify(r.snapshot.evidence) === JSON.stringify(data.evidence));
-      if (saved) {
+      if (saved && await handoffKey(saved.snapshot) === key) {
         const { snapshot, ...generated } = saved;
         result = generated;
       }
@@ -132,25 +146,24 @@ export function createApp(source = { refs, comparison }, verified = [], seed = n
       const lease = await acquire(c,key,120000);
       if (!lease) fail(409,'Ya se está generando este relevo. Intenta de nuevo en unos segundos.');
       try {
-      result = await cached(c,key);
-      fromCache = !!result;
-      if (!result) {
-      result = await generateHandoff(data, async (name, input) => {
-        await charge(c,'ai:client:'+c.get('client'),6);
-        await charge(c, 'ai:' + id, 6);
-        await charge(c, 'ai:global', 18);
-        try {
-          if (c.env.AI) return (await withTimeout(()=>c.env.AI.run(name, input))).response;
-          if (c.env.LOCAL_DEV === '1') return await cloudflareRunner(c.env.CLOUDFLARE_ACCOUNT_ID, c.env.CLOUDFLARE_API_TOKEN)(name, input);
-          fail(503, 'Binding AI indisponible.');
+        result = await cached(c,key);
+        fromCache = !!result;
+        if (!result) {
+          result = await generateHandoff(data, async (name, input) => {
+            await charge(c,'ai:client:'+c.get('client'),6);
+            await charge(c,'ai:'+id,6);
+            await charge(c,'ai:global',18);
+            try {
+              if (c.env.AI) return (await withTimeout(()=>c.env.AI.run(name,input))).response;
+              if (c.env.LOCAL_DEV === '1') return await cloudflareRunner(c.env.CLOUDFLARE_ACCOUNT_ID,c.env.CLOUDFLARE_API_TOKEN)(name,input);
+              fail(503,'Binding AI indisponible.');
+            } catch (err) {
+              if (err instanceof HTTPException) throw err;
+              fail(503,'Workers AI no está disponible o agotó su cuota.');
+            }
+          });
+          await store(c,key,result,7*day);
         }
-        catch (err) {
-          if (err instanceof HTTPException) throw err;
-          fail(503, 'Workers AI no está disponible o agotó su cuota.');
-        }
-      });
-      await store(c, key, result, 7 * day);
-      }
       } finally { await db(c,'DELETE FROM leases WHERE key=? AND token=?',key,lease).run(); }
     }
     validateHandoff(result.handoff, data.evidence);
@@ -159,7 +172,8 @@ export function createApp(source = { refs, comparison }, verified = [], seed = n
       SELECT ?,?,?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM owners JOIN sessions ON sessions.id=owners.session
       WHERE session=? AND branch=? AND owner=? AND actor=owner)
       AND COALESCE((SELECT id FROM handoffs WHERE session=? AND branch=? ORDER BY created DESC LIMIT 1),'')=?`,
-      nextId,id,branch,actor,recipient,data.base,data.head,note,previous ?? null,JSON.stringify({ ...result, fromCache, evidence: data.evidence }),created,
+      nextId,id,branch,actor,recipient,data.base,data.head,note,previous ?? null,JSON.stringify({ ...result, fromCache, evidence: data.evidence,
+        coverage:{omitted:data.omitted,omittedPaths:data.omittedPaths??[],shortened:data.shortened,githubFileLimit:data.githubFileLimit,commitsPartial:data.commitsPartial} }),created,
       id,branch,actor,id,branch,prior?.id ?? '');
     const actions = [];
     if (prior?.state === 'PENDING') actions.push(db(c, "UPDATE handoffs SET state='SUPERSEDED',resolved=? WHERE session=? AND id=? AND state='PENDING' AND EXISTS (SELECT 1 FROM sessions WHERE id=? AND actor=?)",created,id,prior.id,id,actor));
@@ -182,6 +196,7 @@ export function createApp(source = { refs, comparison }, verified = [], seed = n
     let reason = '';
     if (action === 'accept') {
       await body(c, z.strictObject({}));
+      if (readablePayload(item.payload).invalid) fail(422,'El relevo ya no supera la validación. Solicita una corrección.');
       const {tips} = await fresh(c);
       if (tips.main !== item.base || tips[item.branch] !== item.head) {
         fail(409, 'El snapshot está obsoleto. Regenera el relevo.');

@@ -13,7 +13,9 @@ test('genera el relevo de guide mediante la integración real de Workers AI', as
 });
 
 test('revisar un relevo multiarchivo, reenviarlo y aceptar en una sesión aislada', async ({ page, browser, baseURL }) => {
-  await page.goto('/');
+  const document = await page.goto('/');
+  expect(document.headers()['content-security-policy']).toContain("frame-ancestors 'none'");
+  expect(document.headers()['x-content-type-options']).toBe('nosniff');
   await expect(page.getByRole('heading',{name:'Relevos de rama'})).toBeVisible();
   await expect(page.getByRole('complementary').getByText('limits.js',{exact:true})).toBeVisible();
   await page.getByLabel('Nota humana').fill('Verifica el nuevo tamaño.');
