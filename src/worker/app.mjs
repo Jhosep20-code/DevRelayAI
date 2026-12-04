@@ -85,9 +85,11 @@ export function createApp(source = { refs, comparison }, verified = [], seed = n
   }
   async function overview(c) {
     const backup = await cached(c,backupKey) ?? seed;
-    if (!(await cached(c,'github:backoff'))) {
+    const backoff = await cached(c,'github:backoff');
+    const tips = await cached(c,tipsKey);
+    if (!backoff || (tips && tips.checkedAt > backoff.failedAt)) {
       try {
-        const current = await cached(c,tipsKey) ?? await fresh(c);
+        const current = tips ?? await fresh(c);
         if (backup?.checkedAt === current.checkedAt && JSON.stringify(backup.tips) === JSON.stringify(current.tips)) return {...backup,fallback:false};
         const snapshots = await Promise.all(branches.map(b=>snapshot(c,b,current.tips)));
         const view = {...current,snapshots};
@@ -95,7 +97,7 @@ export function createApp(source = { refs, comparison }, verified = [], seed = n
           backupKey,JSON.stringify(view),Number.MAX_SAFE_INTEGER,current.checkedAt).run();
         return {...view,fallback:false};
       } catch {
-        await store(c,'github:backoff',true,30000);
+        await store(c,'github:backoff',{failedAt:Date.now()},30000);
       }
     }
     if (backup) return {...backup,fallback:true};
@@ -106,8 +108,14 @@ export function createApp(source = { refs, comparison }, verified = [], seed = n
     const {tips,snapshots,checkedAt,fallback} = await overview(c);
     const { results: owners } = await db(c, 'SELECT branch,owner FROM owners WHERE session=?', id).all();
     const { results } = await db(c, 'SELECT * FROM handoffs WHERE session=? ORDER BY created DESC', id).all();
-    const handoffs = results.map(({ session, payload, ...row }) => ({
-      ...row, ...readablePayload(payload), stale: row.base !== tips.main || row.head !== tips[row.branch]
+    const anchors = new Map();
+    const handoffs = await Promise.all(results.map(async ({ session, payload, ...row }) => {
+      const report = readablePayload(payload);
+      const evidence = await Promise.all(report.evidence.map(async e=>{
+        if (!anchors.has(e.path)) anchors.set(e.path,digest(e.path));
+        return {...e,url:e.url.split('#')[0]+'#diff-'+await anchors.get(e.path)};
+      }));
+      return {...row,...report,evidence,stale:row.base !== tips.main || row.head !== tips[row.branch]};
     }));
     return c.json({ repo, actor, people, checkedAt,fallback, branches: snapshots.map(s => ({ ...s, owner: owners.find(o => o.branch === s.branch).owner })),
       collisions: collisions(snapshots), handoffs });

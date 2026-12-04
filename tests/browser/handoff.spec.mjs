@@ -21,7 +21,8 @@ test('revisar un relevo multiarchivo, reenviarlo y aceptar en una sesión aislad
   await page.getByLabel('Nota humana').fill('Verifica el nuevo tamaño.');
   await page.getByRole('button',{name:'Generar relevo con IA'}).click();
   await expect(page.getByText(/IA · Caché/)).toBeVisible();
-  await expect(page.getByRole('link',{name:/E001 · batch.json/})).toBeVisible();
+  await expect(page.getByRole('link',{name:/E001 · batch.json/})).toHaveAttribute('href',/#diff-[a-f0-9]{64}$/);
+  await expect(page.getByText(/Generación original:/)).toContainText('llama');
   await expect(page.getByRole('link',{name:/E002 · limits.js/})).toBeVisible();
   await page.getByLabel('Perfil ficticio').selectOption('Luis');
   await page.getByLabel('Motivo de corrección').fill('Precisa el archivo.');
@@ -44,4 +45,13 @@ test('revisar un relevo multiarchivo, reenviarlo y aceptar en una sesión aislad
     await expect(mobile.getByRole('heading',{name:'Historial de la rama'})).toHaveCount(0);
     expect(await mobile.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   } finally { await other.close(); }
+});
+
+test('un error inicial sin JSON permite recuperar la demo y distingue carga de error',async({page})=>{
+  await page.route('**/api/demo',route=>route.fulfill({status:503,contentType:'text/html',body:'Unavailable'}),{times:1});
+  await page.goto('/');
+  await expect(page.getByRole('alert')).toContainText('datos de la demo');
+  await expect(page.getByText('Consultando el repositorio…')).toHaveCount(0);
+  await page.getByRole('button',{name:'Actualizar'}).click();
+  await expect(page.getByRole('heading',{name:'Relevos de rama'})).toBeVisible();
 });

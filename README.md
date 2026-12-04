@@ -28,7 +28,11 @@ React consume la API Hono del mismo Worker. D1 guarda las sesiones, los responsa
 
 El radar intersecta rutas de ramas activas comparadas con su base común. Las rutas coincidentes abren ambas comparaciones. El motor limita cada entrada a seis fragmentos de hasta 1000 caracteres y valida el esquema y las citas. La nota humana viaja con el relevo y queda fuera del prompt y de la caché compartida.
 
-Las sesiones caducan a las 24 horas y admiten 120 mutaciones. El servidor reserva cada llamada de IA, incluidos los reintentos, contra los límites diarios de 6 por sesión y 18 globales. GitHub puede limitar el acceso público. Los permisos de los perfiles solo tienen significado dentro de la simulación.
+La versión G3 local conserva la última comparación completa en D1 y tiene una captura inicial fechada. Si GitHub falla, muestra esa copia junto al historial privado. Al generar o aceptar exige verificar los SHA en GitHub. Las referencias se reutilizan durante tres minutos para la lectura. El Worker admite un secreto opcional `GITHUB_READ_TOKEN` de solo lectura para el repositorio demo.
+
+Las sesiones caducan a las 24 horas y admiten 120 mutaciones. Por dirección de cliente se admiten 90 solicitudes por minuto, ocho sesiones por hora y seis llamadas de IA al día. La aplicación limita las sesiones nuevas a 240 diarias y las llamadas de IA a seis por sesión y 18 globales al día UTC, incluidos reintentos. D1 reserva la generación por huella de evidencia para evitar llamadas duplicadas. Las redes compartidas comparten límites.
+
+Los controles cotejan números, rutas y literales reconocidos con los fragmentos citados, aplican filtros de instrucciones y redactan patrones de secretos. Un fragmento puede contener el número correcto y aun así no respaldar la interpretación del modelo. El receptor debe cotejar el sentido del cambio y su cobertura antes de aceptar. Una respuesta inválida tras dos intentos devuelve 502.
 
 ## Verificación
 
@@ -41,4 +45,6 @@ npm run test:browser
 
 Playwright usa Chromium instalado mediante `npx playwright install chromium` o el canal indicado en `PLAYWRIGHT_CHANNEL` (por ejemplo, `msedge`). La prueba inicia un Worker local, recorre el relevo y comprueba una segunda sesión en tamaño móvil. Para regenerar las evidencias multiarchivo con Workers Free, ejecuta `node --env-file=.dev.vars scripts/check-demo.mjs`.
 
-El estado de la entrega figura en [STATUS.md](STATUS.md), junto con los resultados de las pruebas y las evidencias.
+Para probar el flujo con las capturas locales, establece `OFFLINE_SMOKE=1` al ejecutar `npm run test:browser`. El banco de pruebas arranca D1 aislado y utiliza los resultados reales guardados. La demo pública sigue en G2 hasta que se autorice la actualización.
+
+El [benchmark y protocolo de validación](docs/INVESTIGACION_Y_VALIDACION.md) distinguen lo documentado de lo pendiente de medir. Consulta el [seguimiento de los hallazgos](docs/CIERRE_G3.md) y el [estado de entrega](STATUS.md).
