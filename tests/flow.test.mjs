@@ -26,7 +26,7 @@ test('Hono y D1 aíslan sesiones y aplican corrección, revisión, obsolescencia
   const platform = await getPlatformProxy({environment:'local', persist:false, remoteBindings:false});
   try {
     const DB = platform.env.DB;
-    const sql = readFileSync('migrations/0001_demo.sql','utf8');
+    const sql = ['0001_demo.sql','0002_resources.sql'].map(name=>readFileSync('migrations/'+name,'utf8')).join('\n');
     for (const statement of sql.trim().split(/;\s*(?=CREATE )/)) await DB.prepare(statement).run();
     let calls = 0;
     const env = { DB, AI:{ run:async () => { calls++; return { response: batch.handoff }; } } };

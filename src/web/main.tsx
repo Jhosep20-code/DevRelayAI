@@ -10,7 +10,7 @@ type Claim = {texto:string;ids:string[]};
 type Relay = { id:string; branch:string; sender:string; recipient:string; state:string; note:string; reason:string;
   stale:boolean; fromCache:boolean; generatedAt:string; created:string; head:string; evidence:Evidence[];
   handoff:{hechos:Claim[];inferencias:Claim[];desconocidos:string[];pasosSugeridos:string[]} };
-type Data = { actor:string; repo:string; people:string[]; branches:Branch[]; handoffs:Relay[];
+type Data = { actor:string; repo:string; people:string[]; branches:Branch[]; handoffs:Relay[]; checkedAt:number; fallback:boolean;
   collisions:{path:string; branches:string[]; urls:string[]}[] };
 const labels:Record<string,string>={PENDING:'Pendiente',ACCEPTED:'Aceptado',CORRECTION_REQUESTED:'Corrección solicitada',SUPERSEDED:'Sustituido'};
 async function request(path:string, values?:unknown) {
@@ -54,7 +54,8 @@ function App() {
   return <><header><div className="brand"><span aria-hidden="true">↱</span> DevRelay <b>AI</b></div><div className="profile">Demo sin login {data&&<label>Perfil ficticio <select disabled={busy} value={data.actor} onChange={e=>action(()=>request('profile',{actor:e.target.value}))}>{data.people.map(p=><option key={p}>{p}</option>)}</select></label>}</div></header>
     <main>{error&&<p role="alert">{error} <button disabled={busy} onClick={()=>action(async()=>{})}>Actualizar</button></p>}
     {!data||!b?<p aria-live="polite">Consultando el repositorio…</p>:<>
-    <div className="intro"><p className="eyebrow">Repositorio de demostración</p><h1>Relevos de rama</h1><a href={'https://github.com/'+data.repo}>{data.repo} ↗</a></div>
+    <div className="intro"><p className="eyebrow">Repositorio de demostración</p><h1>Relevos de rama</h1><a href={'https://github.com/'+data.repo}>{data.repo} ↗</a>
+      <p role="status">{data.fallback?'GitHub temporalmente indisponible. Última copia completa':'Ramas verificadas'} · {new Date(data.checkedAt).toLocaleString('es')}</p></div>
     <div className="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]"><aside><h2>Ramas</h2><nav>{data.branches.map(item=><button aria-pressed={selected===item.branch} key={item.branch} onClick={()=>{select(item.branch);setTarget('');setNote('');setReason('');setError('');}}><strong>{item.branch}</strong><small>{item.owner}</small></button>)}</nav>
       <section><h2>Collision Radar</h2>{data.collisions.length?data.collisions.map(hit=><div key={hit.path+hit.branches.join()}><code>{hit.path}</code><p>{hit.branches.map((name,i)=><a className="cite" key={name} href={hit.urls[i]}>{name} ↗ </a>)}</p></div>):<p>Sin rutas compartidas.</p>}
       <small>Una coincidencia indica que ambas ramas modifican la misma ruta. Git determina si hay conflicto al integrar.</small>{data.branches.some(x=>x.githubFileLimit)&&<p>Comparación parcial por límite de GitHub.</p>}</section></aside>

@@ -2,41 +2,25 @@ import { Hono } from 'hono';
 import { getCookie, setCookie } from 'hono/cookie';
 import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
+import { db, fail, day, cached, store, charge, digest, catalogVersion, handoffKey, acquire, cleanup, withTimeout } from './resources.mjs';
 import { z } from 'zod';
 import { repo, initialOwners, refs, comparison, collisions } from './demo.mjs';
 import { cloudflareRunner, generateHandoff, model, promptVersion, validateHandoff } from './handoff.mjs';
 import batchResult from '../../docs/evidencias/demo-batch.json' with { type: 'json' };
 import retryResult from '../../docs/evidencias/demo-retry.json' with { type: 'json' };
+import guideResult from '../../docs/evidencias/demo-guide.json' with { type: 'json' };
+import initialView from '../../docs/evidencias/github-demo.json' with { type: 'json' };
 
 const branches = Object.keys(initialOwners);
 const people = Object.values(initialOwners);
-const day = 86400000;
-const fail = (status, message) => { throw new HTTPException(status, { message }); };
 const changes = result => result.meta.changes;
 async function body(c, schema) {
   const result = schema.safeParse(await c.req.json().catch(() => null));
   if (!result.success) fail(400, 'Revisa los datos del formulario.');
   return result.data;
 }
-function db(c, sql, ...args) {
-  return c.env.DB.prepare(sql).bind(...args);
-}
-async function cached(c, key) {
-  const row = await db(c, 'SELECT data FROM cache WHERE key=? AND expires>?', key, Date.now()).first();
-  return row ? JSON.parse(row.data) : null;
-}
-async function store(c, key, value, ttl) {
-  await db(c, 'INSERT OR REPLACE INTO cache VALUES(?,?,?)', key, JSON.stringify(value), Date.now() + ttl).run();
-  return value;
-}
-async function charge(c, key, limit) {
-  const now = Date.now(), window = Math.floor(now / day);
-  const used = await db(c, 'INSERT INTO usage VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 WHERE count<?',
-    key + ':' + window, (window + 1) * day, limit).run();
-  if (!changes(used)) fail(429, 'Límite diario de la demo alcanzado.');
-}
 
-export function createApp(source = { refs, comparison }, verified = []) {
+export function createApp(source = { refs, comparison }, verified = [], seed = null) {
   const app = new Hono();
   app.onError((err, c) => {
     const expected = err instanceof HTTPException;
@@ -46,17 +30,21 @@ export function createApp(source = { refs, comparison }, verified = []) {
   app.use('/api/*', async (c, next) => {
     c.header('Cache-Control', 'private, no-store');
     const url = new URL(c.req.url);
+    const client = await digest(Math.floor(Date.now()/day)+':'+(c.req.header('CF-Connecting-IP') || 'local'));
+    c.set('client',client);
+    await charge(c,'requests:'+client,90,60000);
     if (c.req.method !== 'GET' && (c.req.header('Origin') !== url.origin ||
         !c.req.header('Content-Type')?.startsWith('application/json'))) fail(403, 'Origen o formato inválido.');
     const cookie = getCookie(c, 'relay');
     let session = cookie && await db(c, 'SELECT id,actor FROM sessions WHERE id=? AND expires>?', cookie, Date.now()).first();
     if (!session) {
       if (c.req.method !== 'GET' || c.req.path !== '/api/demo') fail(401, 'Abre la demo para iniciar una sesión.');
+      await charge(c,'sessions:'+client,8,3600000);
+      await charge(c,'sessions:global',240);
+      await cleanup(c);
       session = { id: crypto.randomUUID(), actor: 'Ana' };
       const now = Date.now();
       await c.env.DB.batch([
-        db(c, 'DELETE FROM sessions WHERE expires<?', now), db(c, 'DELETE FROM usage WHERE expires<?', now),
-        db(c, 'DELETE FROM cache WHERE expires<?', now),
         db(c, 'INSERT INTO sessions(id,expires) VALUES(?,?)', session.id, now + day),
         ...branches.map(b => db(c, 'INSERT INTO owners VALUES(?,?,?)', session.id, b, initialOwners[b]))
       ]);
@@ -70,24 +58,44 @@ export function createApp(source = { refs, comparison }, verified = []) {
     await next();
   });
   async function snapshot(c, branch, tips) {
-    const key = ['diff', repo, branch, tips.main, tips[branch]].join(':');
-    return await cached(c, key) ?? store(c, key, await source.comparison(branch, tips), day);
+    const key = [catalogVersion, repo, branch, tips.main, tips[branch]].join(':');
+    return await cached(c, key) ?? store(c, key, await source.comparison(branch, tips,c.env.GITHUB_READ_TOKEN), 7*day);
   }
-  const fresh = () => source.refs().catch(err => {
-    // This source only fetches the fixed public GitHub repository without credentials.
-    console.warn('GitHub refs:', err.message);
-    fail(503, 'GitHub no pudo verificar las ramas. Intenta de nuevo.');
-  });
+  const tipsKey = catalogVersion+':tips';
+  const backupKey = catalogVersion+':last-complete';
+  async function fresh(c) {
+    let tips;
+    try { tips = await source.refs(c.env.GITHUB_READ_TOKEN); }
+    catch { fail(503, 'GitHub no pudo verificar las ramas. Intenta de nuevo.'); }
+    return store(c,tipsKey,{tips,checkedAt:Date.now()},180000);
+  }
+  async function overview(c) {
+    const backup = await cached(c,backupKey) ?? seed;
+    if (!(await cached(c,'github:backoff'))) {
+      try {
+        const current = await cached(c,tipsKey) ?? await fresh(c);
+        if (backup?.checkedAt === current.checkedAt && JSON.stringify(backup.tips) === JSON.stringify(current.tips)) return {...backup,fallback:false};
+        const snapshots = await Promise.all(branches.map(b=>snapshot(c,b,current.tips)));
+        const view = {...current,snapshots};
+        await db(c,'INSERT INTO cache VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET data=excluded.data WHERE json_extract(cache.data,\'$.checkedAt\')<=?',
+          backupKey,JSON.stringify(view),Number.MAX_SAFE_INTEGER,current.checkedAt).run();
+        return {...view,fallback:false};
+      } catch {
+        await store(c,'github:backoff',true,30000);
+      }
+    }
+    if (backup) return {...backup,fallback:true};
+    fail(503,'GitHub no está disponible y todavía no hay una copia completa verificada.');
+  }
   app.get('/api/demo', async c => {
     const { id, actor } = c.get('session');
-    const tips = await cached(c, 'tips') ?? await store(c, 'tips', await fresh(), 30000);
-    const snapshots = await Promise.all(branches.map(b => snapshot(c, b, tips)));
+    const {tips,snapshots,checkedAt,fallback} = await overview(c);
     const { results: owners } = await db(c, 'SELECT branch,owner FROM owners WHERE session=?', id).all();
     const { results } = await db(c, 'SELECT * FROM handoffs WHERE session=? ORDER BY created DESC', id).all();
     const handoffs = results.map(({ session, payload, ...row }) => ({
       ...row, ...JSON.parse(payload), stale: row.base !== tips.main || row.head !== tips[row.branch]
     }));
-    return c.json({ repo, actor, people, branches: snapshots.map(s => ({ ...s, owner: owners.find(o => o.branch === s.branch).owner })),
+    return c.json({ repo, actor, people, checkedAt,fallback, branches: snapshots.map(s => ({ ...s, owner: owners.find(o => o.branch === s.branch).owner })),
       collisions: collisions(snapshots), handoffs });
   });
   app.post('/api/profile', async c => {
@@ -103,12 +111,12 @@ export function createApp(source = { refs, comparison }, verified = []) {
     const owner = await db(c, 'SELECT owner FROM owners WHERE session=? AND branch=?', id, branch).first();
     if (actor !== owner.owner || recipient === actor) fail(403, 'El responsable debe elegir otro destinatario.');
     const prior = await db(c, 'SELECT id,state,base,head FROM handoffs WHERE session=? AND branch=? ORDER BY created DESC LIMIT 1', id, branch).first();
-    const tips = await fresh(), data = await snapshot(c, branch, tips);
+    const {tips} = await fresh(c), data = await snapshot(c, branch, tips);
     if (!data.active || !data.evidence.length) fail(422, 'Sin cambios con evidencia disponible.');
     if (prior?.state === 'PENDING' && prior.head === data.head && prior.base === data.base) fail(409, 'Ya existe un relevo pendiente.');
     const revising = prior && ['PENDING', 'CORRECTION_REQUESTED'].includes(prior.state);
     if ((revising ? prior.id : undefined) !== previous) fail(409, 'Abre la última revisión de la rama.');
-    const key = [repo, branch, data.base, data.head, model, promptVersion].join(':');
+    const key = await handoffKey(data);
     let result = await cached(c, key);
     if (!result) {
       const saved = verified.find(r => r.model === model && r.promptVersion === promptVersion &&
@@ -119,19 +127,31 @@ export function createApp(source = { refs, comparison }, verified = []) {
         result = generated;
       }
     }
-    const fromCache = !!result;
+    let fromCache = !!result;
     if (!result) {
+      const lease = await acquire(c,key,120000);
+      if (!lease) fail(409,'Ya se está generando este relevo. Intenta de nuevo en unos segundos.');
+      try {
+      result = await cached(c,key);
+      fromCache = !!result;
+      if (!result) {
       result = await generateHandoff(data, async (name, input) => {
+        await charge(c,'ai:client:'+c.get('client'),6);
         await charge(c, 'ai:' + id, 6);
         await charge(c, 'ai:global', 18);
         try {
-          if (c.env.AI) return (await c.env.AI.run(name, input)).response;
+          if (c.env.AI) return (await withTimeout(()=>c.env.AI.run(name, input))).response;
           if (c.env.LOCAL_DEV === '1') return await cloudflareRunner(c.env.CLOUDFLARE_ACCOUNT_ID, c.env.CLOUDFLARE_API_TOKEN)(name, input);
           fail(503, 'Binding AI indisponible.');
         }
-        catch { fail(503, 'Workers AI no está disponible o agotó su cuota.'); }
+        catch (err) {
+          if (err instanceof HTTPException) throw err;
+          fail(503, 'Workers AI no está disponible o agotó su cuota.');
+        }
       });
       await store(c, key, result, 7 * day);
+      }
+      } finally { await db(c,'DELETE FROM leases WHERE key=? AND token=?',key,lease).run(); }
     }
     validateHandoff(result.handoff, data.evidence);
     const created = new Date().toISOString(), nextId = crypto.randomUUID();
@@ -162,9 +182,8 @@ export function createApp(source = { refs, comparison }, verified = []) {
     let reason = '';
     if (action === 'accept') {
       await body(c, z.strictObject({}));
-      const tips = await fresh();
+      const {tips} = await fresh(c);
       if (tips.main !== item.base || tips[item.branch] !== item.head) {
-        await store(c, 'tips', tips, 30000);
         fail(409, 'El snapshot está obsoleto. Regenera el relevo.');
       }
     } else if (action === 'correction') {
@@ -178,4 +197,4 @@ export function createApp(source = { refs, comparison }, verified = []) {
   });
   return app;
 }
-export default createApp(undefined, [batchResult, retryResult]);
+export default createApp(undefined, [batchResult, retryResult, guideResult], initialView);

@@ -4,26 +4,27 @@ export const repo = 'Jhosep20-code/devrelay-demo';
 export const initialOwners = { batch: 'Ana', retry: 'Luis', guide: 'Eva' };
 const root = 'https://github.com/' + repo;
 const sha = /^[a-f0-9]{40}$/;
-async function read(path, immutable = false) {
+async function read(path, immutable, token) {
   const res = await fetch('https://api.github.com/repos/' + repo + path, {
-    headers: { 'User-Agent': 'DevRelay-AI', Accept: 'application/vnd.github+json' },
+    headers: { 'User-Agent': 'DevRelay-AI', Accept: 'application/vnd.github+json',
+      ...(token ? {Authorization:'Bearer '+token} : {}) },
     redirect: 'manual', signal: AbortSignal.timeout(12000),
     cf: { cacheTtl: immutable ? 3600 : 0 }
   });
   if (!res.ok) throw Error('GitHub HTTP ' + res.status);
   return res.json();
 }
-export async function refs() {
-  const list = await read('/branches?per_page=100');
+export async function refs(token) {
+  const list = await read('/branches?per_page=100',false,token);
   const result = Object.fromEntries(list.map(b => [b.name, b.commit.sha]));
   if (!['main', ...Object.keys(initialOwners)].every(b => sha.test(result[b]))) throw Error('Ramas demo incompletas');
   return result;
 }
-export async function comparison(branch, tips) {
+export async function comparison(branch, tips, token) {
   if (!Object.hasOwn(initialOwners, branch)) throw Error('Rama inválida');
   const base = tips.main, head = tips[branch];
   if (![base, head].every(s => sha.test(s))) throw Error('SHA inválido');
-  const diff = await read('/compare/' + base + '...' + head + '?per_page=12', true);
+  const diff = await read('/compare/' + base + '...' + head + '?per_page=12', true,token);
   const mergeBase = diff.merge_base_commit.sha;
   const url = root + '/compare/' + mergeBase + '...' + head;
   return { repository: repo, branch, base, head, mergeBase, url, active: diff.ahead_by > 0,

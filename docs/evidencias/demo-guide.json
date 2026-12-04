@@ -1,0 +1,55 @@
+{
+  "snapshot": {
+    "repository": "Jhosep20-code/devrelay-demo",
+    "branch": "guide",
+    "base": "c025574531afb093c322701fe7fa4998ed4fa1ec",
+    "head": "77f4868d8ce6d95de5d49a5ac114bd5fe0ea6058",
+    "mergeBase": "c025574531afb093c322701fe7fa4998ed4fa1ec",
+    "url": "https://github.com/Jhosep20-code/devrelay-demo/compare/c025574531afb093c322701fe7fa4998ed4fa1ec...77f4868d8ce6d95de5d49a5ac114bd5fe0ea6058",
+    "active": true,
+    "paths": [
+      "README.md"
+    ],
+    "commits": [
+      {
+        "title": "Inicia la guía",
+        "url": "https://github.com/Jhosep20-code/devrelay-demo/commit/77f4868d8ce6d95de5d49a5ac114bd5fe0ea6058"
+      }
+    ],
+    "commitsPartial": false,
+    "evidence": [
+      {
+        "id": "E001",
+        "path": "README.md",
+        "status": "added",
+        "excerpt": "@@ -0,0 +1 @@\n+# Guía del lote",
+        "url": "https://github.com/Jhosep20-code/devrelay-demo/compare/c025574531afb093c322701fe7fa4998ed4fa1ec...77f4868d8ce6d95de5d49a5ac114bd5fe0ea6058"
+      }
+    ],
+    "omitted": 0,
+    "shortened": 0,
+    "githubFileLimit": false
+  },
+  "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "promptVersion": "g2.2",
+  "generatedAt": "2026-12-03T17:56:36.651Z",
+  "latencyMs": 3006,
+  "attempts": 1,
+  "handoff": {
+    "hechos": [
+      {
+        "texto": "Se añadió el texto '# Guía del lote' al archivo README.md",
+        "ids": [
+          "E001"
+        ]
+      }
+    ],
+    "inferencias": [],
+    "desconocidos": [
+      "El propósito de la guía del lote"
+    ],
+    "pasosSugeridos": [
+      "Revisar el contenido del archivo README.md para entender el contexto de la guía del lote"
+    ]
+  }
+}
