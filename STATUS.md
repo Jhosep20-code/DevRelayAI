@@ -20,3 +20,7 @@
 - 2026-12-04 · G3 técnico cerrado en local. [Seguimiento de los 17 hallazgos](docs/CIERRE_G3.md). C añade recuperación ante respuestas no JSON, modelo, latencia y enlaces al archivo en el diff. Se comprobaron los 22 enlaces locales del seguimiento y ambos HEAD del protocolo.
 - C: typecheck, build y 20/20 pruebas Node. Dos pruebas de navegador aprobadas con capturas locales, una de IA en vivo omitida. Producción continúa en G2; la migración 0002 y el despliegue de G3 requieren autorización.
 - P0-2 pendiente: publicación del repositorio principal, CI remota, video y validación con participantes. Sin resultados de entrevistas comunicados.
+- 2026-12-04 · Rediseño cerrado en local ([revisión final](docs/REVISION_FINAL.md)). Commits, archivos y diffs consultables en la app mediante una ruta de solo lectura limitada a los SHA de la demo, con una captura grabada. Portada con propuesta de valor y siguiente paso por perfil, diff con números de línea, radar lado a lado con señal de líneas compartidas.
+- Corregidas dos regresiones del rediseño: diff invisible en el informe y barra lateral cortada. Se añadió una aserción de geometría.
+- Verificación: typecheck, build, 22/22 Node y 2/2 Playwright en Edge (offline, IA simulada con capturas). Auditoría npm sin avisos. Capturas finales de escritorio y móvil en docs/capturas.
+- Pendiente real: autorizar la migración 0002 y el despliegue de G3, publicar el repo principal y ejecutar la CI remota, grabar el video y registrar la validación con participantes.
