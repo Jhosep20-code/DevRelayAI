@@ -20,7 +20,8 @@ export function validateHandoff(raw, evidence) {
   const result = schema.parse(typeof raw === 'string' ? JSON.parse(raw) : raw);
   const ids = new Set(evidence.map(item => item.id));
   const statements = [...result.hechos,...result.inferencias].map(item=>item.texto);
-  const allowedFiles = new Set(evidence.flatMap(e=>[e.path,e.path.split('/').at(-1)]));
+  // Rutas del catálogo y nombres presentes en sus fragmentos; cualquier otro archivo se considera inventado.
+  const allowedFiles = new Set(evidence.flatMap(e=>[e.path,e.path.split('/').at(-1),...references(e.excerpt,filenames)]));
   for (const text of [...statements,...result.desconocidos,...result.pasosSugeridos]) {
     if (unsafeInstruction.test(text)) throw Error('Instrucción insegura');
   }

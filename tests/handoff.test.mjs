@@ -63,3 +63,9 @@ test('sin evidencia no hay llamada; una cuota agotada no se reintenta', async ()
   await assert.rejects(generateHandoff(data, runner), /429/);
   assert.equal(calls, 1);
 });
+test('pasos y desconocidos admiten archivos citados en el fragmento y rechazan los inventados',()=>{
+  const ev=[{id:'E001',path:'README.md',excerpt:'@@ -1 +1,3 @@\n # Guía\n+Ajusta el tamaño en `batch.json` y los reintentos en `retry.json`.'}];
+  const base={hechos:[{texto:'Se añadió al README.md una indicación sobre batch.json',ids:['E001']}],inferencias:[],desconocidos:['Si batch.json tiene el valor esperado'],pasosSugeridos:['Revisar retry.json']};
+  assert.doesNotThrow(()=>validateHandoff(base,ev));
+  assert.throws(()=>validateHandoff({...base,pasosSugeridos:['Revisar auth.py']},ev),/archivo desconocido/);
+});
