@@ -89,5 +89,7 @@ Comprobados contra el código actual, la suite y el navegador. El rediseño no r
 
 **Generación real.** Las tres ramas tenían ya un resultado real guardado, así que ningún flujo invocaba el modelo. Con autorización del responsable se añadió a la rama `guide` del repo demo el commit sintético `09bb4c2`, de «Eva (demo)», que solo modifica `README.md`. El primer intento desde la interfaz devolvió **502 explícito** tras dos salidas rechazadas: los pasos nombraban `batch.json` y `retry.json`, presentes en el propio fragmento. Se reprodujo el caso en una prueba, se corrigió el validador y se subió `policyVersion` a `validation-5`. El segundo intento **generó en vivo en 5047 ms** (`fromCache:false`), con un hecho citado en E001.
 
+**Trazabilidad.** La versión `6b59de05` se desplegó desde el commit `8edda90`. La captura de commits con `09bb4c2` se añadió después y entrará en el próximo despliegue. Mientras tanto, producción obtiene ese commit de GitHub y lo guarda en caché 30 días. El visor se verificó en producción con commits de la captura. La lectura en vivo de `09bb4c2` quedó sin comprobar porque el límite horario de sesiones (429) bloqueó las sesiones nuevas desde esta IP.
+
 **Consumo de IA:** 3 llamadas reales en el día (contador global), de las 18 permitidas. No se hicieron pruebas de carga.
 
