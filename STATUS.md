@@ -13,4 +13,5 @@
 - Edge contra workers.dev: 2/2 pruebas públicas. guide generó en vivo en 5157 ms y E001 respalda «# Guía del lote». batch usó caché, se corrigió, reenvió y aceptó. Tras recargar, Luis conservó la rama; una sesión móvil independiente mantuvo a Ana e historial vacío.
 - Cuota: 6 llamadas IA por sesión y 18 globales por día UTC. Ambos topes devolvieron 429 en D1 local antes de invocar el modelo. El contador global remoto registró una llamada tras las pruebas.
 - Credenciales: cero secretos configurados en el Worker. El paquete y los tres assets se cotejaron con el secreto local; los archivos servidos por HTTPS coincidieron byte a byte con el build.
-- Regresión final: typecheck, build y 11/11 pruebas Node. Siguiente hito: G3, validación con usuarios y entrega.
+- G3-A local: respaldo completo fechado (incluido arranque frío), lectura estricta para generar/aceptar, TTL de 3 minutos, cuotas de sesiones/IP y exclusión concurrente por huella. Capturas de guide y ramas recuperadas del D1 local de G2.
+- A: typecheck, build y 15 pruebas Node. Cuatro sesiones con un modelo simulado produjeron una sola inferencia; el fallo de GitHub conservó historial y radar.
