@@ -28,9 +28,9 @@ La portada indica a cada perfil su siguiente paso. Commits, archivos y diffs se 
 
 React consume la API Hono del mismo Worker. D1 guarda las sesiones, los responsables, las versiones de relevo, las decisiones, la caché y las cuotas. La aceptación condiciona la transición al destinatario, al estado y al responsable vigente. Un trigger actualiza al responsable en la misma transacción.
 
-El radar intersecta rutas de ramas activas comparadas con su base común. Las rutas coincidentes abren ambas comparaciones. El motor limita cada entrada a seis fragmentos de hasta 1000 caracteres y valida el esquema y las citas. La nota humana viaja con el relevo y queda fuera del prompt y de la caché compartida.
+El radar intersecta rutas de ramas activas comparadas con su base común. Las rutas coincidentes muestran ambos cambios lado a lado. El motor limita cada entrada a seis fragmentos de hasta 1000 caracteres y valida el esquema y las citas. La nota humana viaja con el relevo y queda fuera del prompt y de la caché compartida.
 
-La versión G3 local conserva la última comparación completa en D1 y tiene una captura inicial fechada. Si GitHub falla, muestra esa copia junto al historial privado. Al generar o aceptar exige verificar los SHA en GitHub. Las referencias se reutilizan durante tres minutos para la lectura. El Worker admite un secreto opcional `GITHUB_READ_TOKEN` de solo lectura para el repositorio demo.
+La aplicación conserva la última comparación completa en D1 y tiene una captura inicial fechada. Si GitHub falla, muestra esa copia junto al historial privado. Al generar o aceptar exige verificar los SHA en GitHub. Las referencias se reutilizan durante tres minutos para la lectura. El Worker admite un secreto opcional `GITHUB_READ_TOKEN` de solo lectura para el repositorio demo.
 
 Las sesiones caducan a las 24 horas y admiten 120 mutaciones. Por dirección de cliente se admiten 90 solicitudes por minuto, ocho sesiones por hora y seis llamadas de IA al día. La aplicación limita las sesiones nuevas a 240 diarias y las llamadas de IA a seis por sesión y 18 globales al día UTC, incluidos reintentos. D1 reserva la generación por huella de evidencia para evitar llamadas duplicadas. Las redes compartidas comparten límites.
 
@@ -47,6 +47,16 @@ npm run test:browser
 
 Playwright usa Chromium instalado mediante `npx playwright install chromium` o el canal indicado en `PLAYWRIGHT_CHANNEL` (por ejemplo, `msedge`). La prueba inicia un Worker local, recorre el relevo y comprueba una segunda sesión en tamaño móvil. Para regenerar las evidencias multiarchivo con Workers Free, ejecuta `node --env-file=.dev.vars scripts/check-demo.mjs`.
 
-Para probar el flujo con las capturas locales, establece `OFFLINE_SMOKE=1` al ejecutar `npm run test:browser`. El banco de pruebas arranca D1 aislado y utiliza los resultados reales guardados. La demo pública sigue en G2 hasta que se autorice la actualización.
+Para probar el flujo con las capturas locales, establece `OFFLINE_SMOKE=1` al ejecutar `npm run test:browser`. El banco de pruebas arranca D1 aislado y utiliza los resultados reales guardados. La demo pública ejecuta G3, versión `6b59de05`. La [revisión final](docs/REVISION_FINAL.md) recoge la verificación en producción y los pasos de recuperación.
 
 El [benchmark y protocolo de validación](docs/INVESTIGACION_Y_VALIDACION.md) distinguen lo documentado de lo pendiente de medir. Consulta el [seguimiento de los hallazgos](docs/CIERRE_G3.md) y el [estado de entrega](STATUS.md).
+
+## Limitaciones y pendientes
+
+- La validación de la IA es sintáctica: comprueba citas, cifras, rutas y literales, pero no el significado. En producción, un relevo real describió como añadida una línea de contexto ya existente. El receptor debe revisar cada fragmento.
+- La transferencia cambia el responsable solo dentro de la sesión de DevRelay. No modifica permisos ni ramas en GitHub. Los perfiles son ficticios y no hay autenticación real.
+- Solo se lee un repositorio demo fijo y público. Los diffs se recortan (1000 caracteres por evidencia y 6000 por archivo de commit) y la interfaz avisa del recorte.
+- Las cuotas son compartidas por dirección de cliente: varias personas en la misma red comparten límites.
+- Validación con usuarios: sin respuestas ni mediciones al 4 de diciembre de 2026 ([protocolo](docs/INVESTIGACION_Y_VALIDACION.md)).
+- Pendiente de entrega: publicar este repositorio y ejecutar la CI remota, el video y la comprobación de enlaces desde una ventana privada.
+

@@ -40,6 +40,8 @@ test('revisar un relevo multiarchivo, reenviarlo y aceptar en una sesión aislad
   await linesAligned(page.getByLabel('Diff de limits.js').first());
   await capture(page,'radar');
   await page.getByRole('link',{name:'batch',exact:true}).click();
+  await expect(page).toHaveURL(/#\/ramas\/batch\/limits\.js$/);
+  await expect(page.getByRole('heading',{name:'Ramas',level:1})).toBeVisible();
   await expect(page.getByLabel('Diff de limits.js')).toContainText('-export const limit = 3;');
   await expect(page.getByLabel('Diff de limits.js')).toContainText('+export const limit = 5;');
   await linesAligned(page.getByLabel('Diff de limits.js'));

@@ -93,3 +93,12 @@ Comprobados contra el código actual, la suite y el navegador. El rediseño no r
 
 **Consumo de IA:** 3 llamadas reales en el día (contador global), de las 18 permitidas. No se hicieron pruebas de carga.
 
+## Preparación de la entrega (sin publicar)
+
+- **Repositorio:** árbol limpio y sin remoto. 54 archivos versionados. `.dev.vars*`, `.env*`, `.local/`, `.wrangler/`, `dist/` y los resultados de Playwright están ignorados y nunca se versionaron. No hay patrones de token ni claves privadas en todo el historial.
+- **Dato personal:** los commits figuran con el correo personal del autor, que quedaría público al publicar. La decisión de mantenerlo o reescribirlo con la dirección `noreply` de GitHub corresponde al responsable.
+- **README:** quedan actualizados el estado de producción, el radar y una sección de limitaciones y pendientes. Los enlaces relativos de README, STATUS y docs se comprobaron sin enlaces rotos.
+- **Prueba intermitente corregida:** el paso del radar a la rama no esperaba la navegación. Tras la corrección, 5 ejecuciones consecutivas aprobadas.
+- **Siguiente despliegue:** el `--dry-run` incluye la captura de `09bb4c2` (149 KiB en gzip). Se redesplegará solo con autorización.
+- **CI remota:** `.github/workflows/ci.yml` ejecuta typecheck, pruebas Node, build y Playwright con Chromium en modo offline (`OFFLINE_SMOKE=1`). No necesita secretos, GitHub en vivo ni IA.
+
