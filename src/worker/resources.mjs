@@ -3,7 +3,7 @@ import { model, promptVersion } from './handoff.mjs';
 
 export const day = 86400000;
 export const catalogVersion = 'catalog-4';
-const policyVersion = 'validation-4';
+const policyVersion = 'validation-5';
 export const fail = (status, message) => { throw new HTTPException(status, { message }); };
 export function db(c, sql, ...args) {
   return c.env.DB.prepare(sql).bind(...args);

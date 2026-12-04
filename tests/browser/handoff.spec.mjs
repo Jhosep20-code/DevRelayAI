@@ -16,7 +16,7 @@ test('genera el relevo de guide mediante la integración real de Workers AI', as
   test.skip(process.env.RUN_LIVE_AI !== '1', 'Prueba opcional con la cuota de Workers Free.');
   await page.goto('/');
   await page.getByRole('link',{name:'Preparar relevo'}).click();
-  await page.getByLabel('Rama',{exact:true}).selectOption('guide');
+  await page.getByRole('combobox',{name:'Rama',exact:true}).selectOption('guide');
   await page.getByLabel('Perfil ficticio').selectOption('Eva');
   await page.getByRole('button',{name:'Generar relevo con IA'}).click();
   await expect(page.getByLabel('Diff de README.md')).toBeVisible({timeout:65000});
