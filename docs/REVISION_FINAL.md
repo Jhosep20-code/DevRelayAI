@@ -1,6 +1,6 @@
 # Revisión final · rediseño y cierre local
 
-Fecha: 4 de diciembre de 2026 · Base `b3752e4` (G3 técnico) más el rediseño sin confirmar que dejó Codex. La primera parte fue local. La sección «Despliegue en producción» recoge el despliegue autorizado posterior. El repositorio principal sigue sin publicar.
+Fecha: 4 de diciembre de 2026 · Base `62d4862` (G3 técnico) más el rediseño sin confirmar que dejó Codex. La primera parte fue local. La sección «Despliegue en producción» recoge el despliegue autorizado posterior. El repositorio principal sigue sin publicar.
 
 ## Verificación ejecutada
 
@@ -89,16 +89,16 @@ Comprobados contra el código actual, la suite y el navegador. El rediseño no r
 
 **Generación real.** Las tres ramas tenían ya un resultado real guardado, así que ningún flujo invocaba el modelo. Con autorización del responsable se añadió a la rama `guide` del repo demo el commit sintético `09bb4c2`, de «Eva (demo)», que solo modifica `README.md`. El primer intento desde la interfaz devolvió **502 explícito** tras dos salidas rechazadas: los pasos nombraban `batch.json` y `retry.json`, presentes en el propio fragmento. Se reprodujo el caso en una prueba, se corrigió el validador y se subió `policyVersion` a `validation-5`. El segundo intento **generó en vivo en 5047 ms** (`fromCache:false`), con un hecho citado en E001.
 
-**Trazabilidad.** La versión `6b59de05` se desplegó desde el commit `8edda90`. La captura de commits con `09bb4c2` se añadió después y entrará en el próximo despliegue. Mientras tanto, producción obtiene ese commit de GitHub y lo guarda en caché 30 días. El visor se verificó en producción con commits de la captura. La lectura en vivo de `09bb4c2` quedó sin comprobar porque el límite horario de sesiones (429) bloqueó las sesiones nuevas desde esta IP.
+**Trazabilidad.** La versión `6b59de05` se desplegó desde el commit `a49b17e` (SHA posterior a la reescritura del autor). La captura de commits con `09bb4c2` se añadió después y entrará en el próximo despliegue. Mientras tanto, producción obtiene ese commit de GitHub y lo guarda en caché 30 días. El visor se verificó en producción con commits de la captura. La lectura en vivo de `09bb4c2` quedó sin comprobar porque el límite horario de sesiones (429) bloqueó las sesiones nuevas desde esta IP.
 
 **Consumo de IA:** 3 llamadas reales en el día (contador global), de las 18 permitidas. No se hicieron pruebas de carga.
 
 ## Preparación de la entrega (sin publicar)
 
 - **Repositorio:** árbol limpio y sin remoto. 54 archivos versionados. `.dev.vars*`, `.env*`, `.local/`, `.wrangler/`, `dist/` y los resultados de Playwright están ignorados y nunca se versionaron. No hay patrones de token ni claves privadas en todo el historial.
-- **Dato personal:** los commits figuran con el correo personal del autor, que quedaría público al publicar. La decisión de mantenerlo o reescribirlo con la dirección `noreply` de GitHub corresponde al responsable.
+- **Dato personal:** con autorización, el autor de los 20 commits se reescribió con la dirección `noreply` de GitHub, y el correo personal ya no aparece en el historial. Copia previa en `.local/backup-antes-noreply.bundle`, que no se versiona. Los SHA citados en este documento son los posteriores a la reescritura.
 - **README:** quedan actualizados el estado de producción, el radar y una sección de limitaciones y pendientes. Los enlaces relativos de README, STATUS y docs se comprobaron sin enlaces rotos.
 - **Prueba intermitente corregida:** el paso del radar a la rama no esperaba la navegación. Tras la corrección, 5 ejecuciones consecutivas aprobadas.
-- **Siguiente despliegue:** el `--dry-run` incluye la captura de `09bb4c2` (149 KiB en gzip). Se redesplegará solo con autorización.
+- **Redespliegue autorizado (5 dic):** versión **`bf9a3dbb-50cb-4eef-84b4-8a108c31bbbb`**, con la captura de `09bb4c2`. Cabeceras y assets coinciden con el build. `GET /api/demo/commits/09bb4c2…` devuelve en producción el commit de «Eva (demo)» sobre `README.md`, lo que cierra la verificación del visor que estaba pendiente. Reversión: `wrangler rollback 6b59de05-f330-488f-9f9f-58352d9aef85`. No se usó IA.
 - **CI remota:** `.github/workflows/ci.yml` ejecuta typecheck, pruebas Node, build y Playwright con Chromium en modo offline (`OFFLINE_SMOKE=1`). No necesita secretos, GitHub en vivo ni IA.
 
