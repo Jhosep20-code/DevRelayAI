@@ -11,4 +11,5 @@
 - Cuotas: 6 llamadas de IA por sesión y por cliente, 18 globales al día, 8 sesiones nuevas por cliente y hora, 120 mutaciones por sesión.
 - Historial reescrito con la dirección `noreply` de GitHub antes de publicar (copia en `.local/`, que no se versiona).
 - 2026-12-05 · [Repositorio público](https://github.com/Jhosep20-code/DevRelayAI). La [CI remota](https://github.com/Jhosep20-code/DevRelayAI/actions/runs/47515743699) se aprobó en 55 s: typecheck, pruebas Node, build y Playwright en Chromium. Repositorio, demo y API accesibles sin autenticación (200).
+- 2026-12-05 · [Validación final](docs/VALIDACION_FINAL.md): `bf9a3dbb` corresponde al código actual. Local: 23/23 Node, 2/2 Playwright offline, 0 vulnerabilidades. Producción: 2/2 Playwright, cabeceras y assets correctos, evidencias idénticas a GitHub. Sin IA ni redespliegue.
 - Pendiente (P0-2): grabar el video (≤20 min, rostro visible), registrar la validación con participantes (sin respuestas comunicadas) y repasar la demo en una ventana privada antes de grabar.
