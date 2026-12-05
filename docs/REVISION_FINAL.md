@@ -76,7 +76,7 @@ Comprobados contra el código actual, la suite y el navegador. El rediseño no r
 
 **Recuperación preparada.** Para el Worker: `wrangler rollback 553be762-a4e3-4908-97a0-7a971524173b` (G2). Para la base, el marcador de Time Travel previo a la migración: `wrangler d1 time-travel restore devrelay-ai-db --bookmark=00000006-00000000-00005137-06c00d71fbea62476ba5cb7c6c679562`. Ninguno de los dos fue necesario.
 
-**Ejecutado.** Se aplicó la migración 0002 en remoto (✅, sin pendientes). Se publicaron dos despliegues: `060c2eb7-e66f-4f39-98f3-0dbe3fd83b09` y la versión definitiva **`6b59de05-f330-488f-9f9f-58352d9aef85`**, que incluye la corrección del validador.
+**Ejecutado.** Se aplicó la migración 0002 en remoto (✅, sin pendientes). Se publicaron dos despliegues: `060c2eb7-e66f-4f39-98f3-0dbe3fd83b09` y **`6b59de05-f330-488f-9f9f-58352d9aef85`**, que incluye la corrección del validador. El 5 de diciembre la sustituyó `bf9a3dbb` (ver «Preparación de la entrega»).
 
 | Verificación en https://devrelay-ai.jnsoluciones.workers.dev | Resultado |
 | --- | --- |
