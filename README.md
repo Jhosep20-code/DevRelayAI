@@ -1,6 +1,8 @@
 # DevRelay AI
 
-[Abrir la demo pública](https://devrelay-ai.jnsoluciones.workers.dev)
+[![Verificar MVP](https://github.com/Jhosep20-code/DevRelayAI/actions/workflows/ci.yml/badge.svg)](https://github.com/Jhosep20-code/DevRelayAI/actions/workflows/ci.yml)
+
+[Abrir la demo pública](https://devrelay-ai.jnsoluciones.workers.dev) · [Código fuente](https://github.com/Jhosep20-code/DevRelayAI) · [Repositorio demo](https://github.com/Jhosep20-code/devrelay-demo)
 
 Demo sin login para continuar una rama con un resumen en español, consultar los cambios que lo respaldan y transferir la responsabilidad entre perfiles ficticios. El Worker lee exclusivamente [Jhosep20-code/devrelay-demo](https://github.com/Jhosep20-code/devrelay-demo).
 
@@ -58,5 +60,5 @@ El [benchmark y protocolo de validación](docs/INVESTIGACION_Y_VALIDACION.md) di
 - Solo se lee un repositorio demo fijo y público. Los diffs se recortan (1000 caracteres por evidencia y 6000 por archivo de commit) y la interfaz avisa del recorte.
 - Las cuotas son compartidas por dirección de cliente: varias personas en la misma red comparten límites.
 - Validación con usuarios: sin respuestas ni mediciones al 4 de diciembre de 2026 ([protocolo](docs/INVESTIGACION_Y_VALIDACION.md)).
-- Pendiente de entrega: publicar este repositorio y ejecutar la CI remota, el video y la comprobación de enlaces desde una ventana privada.
+- Pendiente de entrega: el video y la validación con participantes. Repositorio público y CI remota en verde desde el 5 de diciembre de 2026.
 

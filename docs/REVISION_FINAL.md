@@ -102,3 +102,11 @@ Comprobados contra el código actual, la suite y el navegador. El rediseño no r
 - **Redespliegue autorizado (5 dic):** versión **`bf9a3dbb-50cb-4eef-84b4-8a108c31bbbb`**, con la captura de `09bb4c2`. Cabeceras y assets coinciden con el build. `GET /api/demo/commits/09bb4c2…` devuelve en producción el commit de «Eva (demo)» sobre `README.md`, lo que cierra la verificación del visor que estaba pendiente. Reversión: `wrangler rollback 6b59de05-f330-488f-9f9f-58352d9aef85`. No se usó IA.
 - **CI remota:** `.github/workflows/ci.yml` ejecuta typecheck, pruebas Node, build y Playwright con Chromium en modo offline (`OFFLINE_SMOKE=1`). No necesita secretos, GitHub en vivo ni IA.
 
+## Publicación (5 de diciembre de 2026, autorizada)
+
+- **Antes del push:** el único correo en autores y committers es la dirección `noreply`. No aparece el correo personal en ningún commit ni diff, ni patrones de token o claves privadas en el historial. Ningún respaldo, `.local/`, `.dev.vars` ni `.env` está versionado. El remoto estaba vacío.
+- **Repositorio:** [Jhosep20-code/DevRelayAI](https://github.com/Jhosep20-code/DevRelayAI), público, rama `main`.
+- **CI remota:** la [ejecución 47515743699](https://github.com/Jhosep20-code/DevRelayAI/actions/runs/47515743699) sobre `feff98c` se aprobó en 55 s: `npm ci`, typecheck, pruebas Node, build, instalación de Chromium y Playwright offline. No requirió correcciones.
+- **Acceso público sin autenticación:** el repositorio, su README, el repo demo, la aplicación y `GET /api/demo` responden con 200.
+- **Pendientes reales:** el video (≤20 min, rostro visible) y la validación con participantes, sin respuestas comunicadas ni mediciones. Ningún resultado de entrevistas se ha inventado ni registrado.
+
