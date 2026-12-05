@@ -1,7 +1,7 @@
 ﻿# Estado del proyecto
 
-- 2026-12-04 · **G3 desplegado en producción.** [Abrir DevRelay AI](https://devrelay-ai.jnsoluciones.workers.dev). Worker `devrelay-ai`, versión `6b59de05-f330-488f-9f9f-58352d9aef85`, sobre `devrelay-ai-db` con las migraciones 0001 y 0002 aplicadas. `reclamoclaro-db` no se modificó. Detalle en la [revisión final](docs/REVISION_FINAL.md).
-- Recuperación: `wrangler rollback 553be762-a4e3-4908-97a0-7a971524173b` (G2) y marcador D1 previo a la migración, anotado en la revisión final.
+- 2026-12-04 · **G3 desplegado en producción.** [Abrir DevRelay AI](https://devrelay-ai.jnsoluciones.workers.dev). Worker `devrelay-ai`, versión `bf9a3dbb-50cb-4eef-84b4-8a108c31bbbb` (5 dic, incluye la captura de `09bb4c2`), sobre `devrelay-ai-db` con las migraciones 0001 y 0002 aplicadas. `reclamoclaro-db` no se modificó. Detalle en la [revisión final](docs/REVISION_FINAL.md).
+- Recuperación: `wrangler rollback 6b59de05-f330-488f-9f9f-58352d9aef85` (G3 previo), `553be762-a4e3-4908-97a0-7a971524173b` (G2) y marcador D1 previo a la migración, anotado en la revisión final.
 - Producto: portada con propuesta de valor y siguiente paso por perfil. Commits, archivos y diffs se consultan dentro de la app, con avisos de recorte. Radar lado a lado con señal de líneas compartidas. Los límites de la IA y de la transferencia se indican en la interfaz.
 - Verificación local: typecheck, build, 23/23 pruebas Node y 2/2 Playwright offline. Auditoría npm sin avisos. Los 17 hallazgos de la [auditoría](docs/AUDITORIA.md) se revisaron en el [seguimiento](docs/CIERRE_G3.md) y la revisión final; solo P0-2 queda abierto.
 - Producción: cabeceras, cookie y control de acceso correctos (401, 403 y 429), assets idénticos al build. Playwright en Edge aprobó navegación, visor de commit, radar, corrección, aceptación, persistencia y una sesión móvil aislada.
@@ -9,4 +9,5 @@
 - Límite conocido: la validación factual es sintáctica, no semántica; el relevo real de `guide` describió como añadida una línea de contexto. La transferencia es interna a la sesión y no modifica GitHub.
 - Datos: repo demo público con tres autores sintéticos. `batch` y `retry` reutilizan inferencias reales fechadas de G2 ([batch](docs/evidencias/demo-batch.json), [retry](docs/evidencias/demo-retry.json)). [Captura de commits](docs/evidencias/github-commits.json) para el arranque sin GitHub.
 - Cuotas: 6 llamadas de IA por sesión y por cliente, 18 globales al día, 8 sesiones nuevas por cliente y hora, 120 mutaciones por sesión.
+- Historial reescrito con la dirección `noreply` de GitHub antes de publicar (copia en `.local/`, que no se versiona).
 - Pendiente (P0-2): publicar el repositorio principal y ejecutar la CI remota, grabar el video (≤20 min, rostro visible), registrar la validación con participantes (sin respuestas comunicadas) y comprobar los enlaces desde una ventana privada.
