@@ -51,7 +51,7 @@ Playwright usa Chromium instalado mediante `npx playwright install chromium` o e
 
 Para probar el flujo con las capturas locales, establece `OFFLINE_SMOKE=1` al ejecutar `npm run test:browser`. El banco de pruebas arranca D1 aislado y utiliza los resultados reales guardados. La demo pública ejecuta G3, versión `bf9a3dbb`. La [revisión final](docs/REVISION_FINAL.md) recoge la verificación en producción y los pasos de recuperación.
 
-El [benchmark y protocolo de validación](docs/INVESTIGACION_Y_VALIDACION.md) distinguen lo documentado de lo pendiente de medir. La [validación final](docs/VALIDACION_FINAL.md) registra comandos y resultados de la entrega. Consulta el [seguimiento de los hallazgos](docs/CIERRE_G3.md) y el [estado de entrega](STATUS.md).
+El [benchmark y protocolo de validación](docs/INVESTIGACION_Y_VALIDACION.md) distinguen lo documentado de lo pendiente de medir. La [validación final](docs/VALIDACION_FINAL.md) registra comandos y resultados de la entrega. Consulta el [seguimiento de los hallazgos](docs/CIERRE_G3.md) y el [estado de entrega](STATUS.md). Los números de commit de los documentos son los originales: ver [equivalencias](docs/COMMITS.md).
 
 ## Limitaciones y pendientes
 
